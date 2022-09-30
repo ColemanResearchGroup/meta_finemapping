@@ -12,23 +12,24 @@ This pipeline takes the approach of using a sample-size weighted meta-analysis.
 ## Dependencies
 
 This pipeline depends on:
-    -  (PolyFun)[https://github.com/omerwe/polyfun]
-    -  (SuSie)[https://github.com/stephenslab/susieR]
-    -  (Finemap)[http://www.christianbenner.com/#]
-        -  Only one of FineMap and SuSie is needed, both are installed below
-    -  (LDStorev2)[http://www.christianbenner.com/#]
-    -  (R)[https://www.r-project.org/]
-        -  The initial pass of this pipeline was run in R 3.5.1
-	-  This should be robust to later versions of R, but this has not been tested
-    -  (Python3)[https://www.anaconda.com/products/distribution]
-        -  The intial pass of this pipeline was run in Python 3.8.3
-	-  This should be robust to later versions of Python, but this has not been tested
+
+- [PolyFun](https://github.com/omerwe/polyfun)
+- [SuSie](https://github.com/stephenslab/susieR)
+- [Finemap](http://www.christianbenner.com/#)
+  * Only one of FineMap and SuSie is needed, both are installed below
+- [LDStorev2](http://www.christianbenner.com/#)
+- [R](https://www.r-project.org/)
+  * The initial pass of this pipeline was run in R 3.5.1
+  * This should be robust to later versions of R, but this has not been tested
+- [Python3](https://www.anaconda.com/products/distribution)
+  * The intial pass of this pipeline was run in Python 3.8.3
+  * This should be robust to later versions of Python, but this has not been tested
 
 In addition, the pipeline would not exist without the previous work of, amongst others:
-    -  Omer Weissbrod and colleagues (PolyFun)
-    -  Gao Wang and colleagues (SuSie)
-    -  Christian Benner and colleagues (FineMap and LDStore)
-    -  Antonio Pardinas and colleagues ((LDMergeFM)[https://github.com/Pintaius/LDmergeFM], which inspired this pipeline)
+- Omer Weissbrod and colleagues (PolyFun)
+- Gao Wang and colleagues (SuSie)
+- Christian Benner and colleagues (FineMap and LDStore)
+- Antonio Pardinas and colleagues ([LDMergeFM](https://github.com/Pintaius/LDmergeFM), which inspired this pipeline)
 
 ### Installation of dependencies
 
@@ -79,20 +80,5 @@ cd ..
 
 cd polyfun
 python3 test_polyfun.py
-
-```
-
-```{sh DownloadPolyFunModules.sh}
-
-#    pip3 install --user numpy
-#    pip3 install --user scipy
-#    pip3 install --user scikit-learn
-#    pip3 install --user pandas
-#    pip3 install --user tqdm
-#    pip3 install --user pyarrow
-#    pip3 install --user bitarray
-#    pip3 install --user networkx 
-#    pip3 install --user pandas-plink
-#    pip3 install --user rpy2
 
 ```
