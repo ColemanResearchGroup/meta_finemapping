@@ -11,7 +11,13 @@ This pipeline takes the approach of using a sample-size weighted meta-analysis.
 
 ## Dependencies
 
-This pipeline depends on:
+For combining LDStore files, this pipeline depends on:
+
+- [R](https://www.r-project.org/)
+  * The initial pass of this pipeline was run in R 3.5.1 and R 4.0.2
+  * This should be robust to later versions of R, but this has not been tested
+
+For fine-mapping, this pipeline depends on:
 
 - [PolyFun](https://github.com/omerwe/polyfun)
 - [SuSie](https://github.com/stephenslab/susieR)
@@ -31,7 +37,7 @@ In addition, the pipeline would not exist without the previous work of, amongst 
 - Christian Benner and colleagues (FineMap and LDStore)
 - Antonio Pardinas and colleagues ([LDMergeFM](https://github.com/Pintaius/LDmergeFM), which inspired this pipeline)
 
-### Installation of dependencies
+## Installation of dependencies
 
 ```{sh InstallDependencies}
 
@@ -45,8 +51,9 @@ git clone https://github.com/omerwe/polyfun
 
 cd polyfun
 
-### Python is loaded as python3
-### Load R
+### Load python as python3
+
+### Load R as R
 
 ### Download PolyFun Modules to local  - NB: This is running in python 3.7.3
 
@@ -82,3 +89,22 @@ cd polyfun
 python3 test_polyfun.py
 
 ```
+
+## Run the pipeline - make merged bcor files
+
+```{sh MakeMergedCor}
+
+MakeMergedCor.bash \
+--rpath=[path to R executable, not including executable itself] \
+--bcors=[quoted, space-delimited list of full paths to each bcor prefix, not including ".bcor"] \
+--output=[full path to desired output prefix] 
+
+# e.g. MakeMergedCor.bash --rpath=/path/to/R/bin --bcors="/path/to/mybcors/first_bcor /path/to/mybcors/second_bcor /path/to/somewhere/else/third_bcor" --output=/path/to/myoutput/merged_bcors
+
+# Run MakeMergedCor.bash without options to get full help text
+
+```
+
+## Run the pipeline - finemapping
+
+## TODO!

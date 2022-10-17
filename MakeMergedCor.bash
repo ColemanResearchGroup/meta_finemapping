@@ -1,0 +1,143 @@
+#!/bin/bash
+
+#####################################################################################
+#####################################################################################
+############## INITIALISE OPTIONS AND CHECK REQUIRED INPUTS ARE GIVEN ###############
+#####################################################################################
+#####################################################################################
+
+## Declare numeric options
+
+declare -i nbcors
+
+## Get command line options
+
+die() { echo "$*" >&2; exit 2; }  # complain to STDERR and exit with error
+needs_arg() { if [ -z "$OPTARG" ]; then die "No arg for --$OPT option"; fi; }
+
+while getopts :-: OPT; do
+    # HT: Adam Katz
+    # support long options: https://stackoverflow.com/a/28466267/519360
+    if [ "$OPT" = "-" ]; then   # long option: reformulate OPT and OPTARG
+	OPT="${OPTARG%%=*}"       # extract long option name
+	OPTARG="${OPTARG#$OPT}"   # extract long option argument (may be empty)
+	OPTARG="${OPTARG#=}"      # if long option argument, remove assigning `=`
+    fi
+    case "$OPT" in
+	rpath )    needs_arg; rpath="$OPTARG" ;;
+	bcors )    needs_arg; bcors="$OPTARG" ;;
+	output )   needs_arg; output="$OPTARG" ;;
+	??* )      die "Illegal option --$OPT" ;;  # bad long option
+	? )        exit 2 ;;  # bad short option (error reported via getopts)
+    esac
+done
+shift $((OPTIND-1)) # remove parsed options and args from $@ list
+
+## Check required commands exist - print helptext if no input exists
+
+# HT: Lionel
+# https://stackoverflow.com/a/13864829/2518990
+
+if [ -z ${rpath+x} ] && [ -z ${bcors+x} ] && [ -z ${output+x} ]
+then
+    echo -e "\nERROR: Must provide all of --rpath, --bcors, and --output"
+    echo "
+All flags possible and required for the pipeline are listed below.
+
+Note the '--' flags and the necessity for arguments to be attached to flags with '='
+
+    --rpath
+        - MANDATORY
+        - Path to R executable, not including the executable itself
+        - i.e. if R is found at /usr/bin/R, then this should be '/usr/bin'
+    --bcors
+        - MANDATORY
+        - List of full paths to bcors, in a quoted, space-delimited line
+    --output
+	- MANDATORY
+        - Prefix of output file name
+	- Will overwrite any files with same names (see [Output](#output) below)!
+"
+    exit
+fi
+
+## Put bcors in an array
+
+bcorarray=($bcors)
+
+## Get number of bcors
+
+lenbcorarray=${#bcorarray[@]}
+
+## Split bcors to individual arguments
+
+for n in $(seq 1 $lenbcorarray)
+do
+  declare "bcor$n"="${bcorarray[$n-1]}"
+done
+
+## Report number of bcors is correct
+
+echo -e "\n$lenbcorarray bcors will be processed"
+
+### Get SNP names
+
+for bcorprefix in ${bcorarray[@]}
+do
+    $rpath/Rscript GetSNPs.R $bcorprefix.bcor $bcorprefix.snps
+done
+
+## Generate lower diags
+
+for bcorprefix in ${bcorarray[@]}
+do
+    sh Pairwise_Lower_Diag.sh <(awk '{print $2}' $bcorprefix.snps | uniq) $bcorprefix.lower.diag.names
+done
+    
+### Make merged cor file - first two bcors
+
+# Run as Rscript Make_Merged_Cor_File [1st .bcor] [Lower diagonal names of 1st .bcor, as above] [2nd bcor] [lower diagonal names of 2nd .bcor] [outname]
+
+## Combine snps
+
+cat <(awk 'NR > 2 {print}' <(sed '$d' $bcor1.snps)) <(awk 'NR > 2 {print}' <(sed '$d' $bcor2.snps)) | sort -k4,4g > $output.snps
+
+## Generate lower diags
+
+sh Pairwise_Lower_Diag.sh <(awk '{print $2}' $output.snps | uniq) $output.lower.diag.names
+    
+$rpath/Rscript Make_Merged_Cor_File.R \
+	       $bcor1.bcor \
+	       $bcor1.lower.diag.names \
+	       $bcor2.bcor \
+	       $bcor2.lower.diag.names \
+	       $output.lower.diag.names \
+	       $output.bcor
+
+if [ $lenbcorarray -gt 2 ]
+then
+    for bcorprefix in ${bcorarray[@]}
+    do
+	
+	## Combine snps
+	
+	cat <(awk 'NR > 2 {print}' <(sed '$d' $bcorprefix.snps)) <(awk 'NR > 2 {print}' <(sed '$d' $output.snps)) | sort -k4,4g > temp.snps
+			
+	## Generate lower diags
+
+	sh Pairwise_Lower_Diag.sh <(awk '{print $2}' $output.snps | uniq) $output.lower.diag.names
+
+	sh Pairwise_Lower_Diag.sh <(awk '{print $2}' temp.snps | uniq) temp.lower.diag.names	
+	
+	$rpath/Rscript Make_Merged_Cor_File.R \
+		   $output.bcor \
+		   $output.lower.diag.names \
+		   $bcorprefix.bcor \
+		   $bcorprefix.lower.diag.names \
+		   temp.lower.diag.names \
+		   $output.bcor
+    done
+    
+fi
+
+Rscript Convert_NAs_To_Zeroes.R $output.bcor
