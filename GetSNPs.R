@@ -93,4 +93,4 @@ for(i in 1:NSNPs){
     }
 }
 
-write.table(BCor_Identifiers, file=args[2], col.names=T, row.names=F, quote=F)
+write.table(BCor_Identifiers, file=args[2], col.names=F, row.names=F, quote=F)

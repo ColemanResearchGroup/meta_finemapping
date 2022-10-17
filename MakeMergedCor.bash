@@ -6,10 +6,6 @@
 #####################################################################################
 #####################################################################################
 
-## Declare numeric options
-
-declare -i nbcors
-
 ## Get command line options
 
 die() { echo "$*" >&2; exit 2; }  # complain to STDERR and exit with error
@@ -24,11 +20,12 @@ while getopts :-: OPT; do
 	OPTARG="${OPTARG#=}"      # if long option argument, remove assigning `=`
     fi
     case "$OPT" in
-	rpath )    needs_arg; rpath="$OPTARG" ;;
-	bcors )    needs_arg; bcors="$OPTARG" ;;
-	output )   needs_arg; output="$OPTARG" ;;
-	??* )      die "Illegal option --$OPT" ;;  # bad long option
-	? )        exit 2 ;;  # bad short option (error reported via getopts)
+	scriptspath )   needs_arg; scriptspath="$OPTARG" ;;
+	rpath )         needs_arg; rpath="$OPTARG" ;;
+	bcors )         needs_arg; bcors="$OPTARG" ;;
+	output )        needs_arg; output="$OPTARG" ;;
+	??* )           die "Illegal option --$OPT" ;;  # bad long option
+	? )             exit 2 ;;  # bad short option (error reported via getopts)
     esac
 done
 shift $((OPTIND-1)) # remove parsed options and args from $@ list
@@ -57,8 +54,17 @@ Note the '--' flags and the necessity for arguments to be attached to flags with
 	- MANDATORY
         - Prefix of output file name
 	- Will overwrite any files with same names (see [Output](#output) below)!
+    --scriptspath
+        - OPTIONAL
+        - Path to meta_finemapping scripts
+	- Defaults to "." if not set 
 "
     exit
+fi
+
+if [ -z ${scriptspath+x} ]
+then
+    scriptspath=.
 fi
 
 ## Put bcors in an array
@@ -84,14 +90,14 @@ echo -e "\n$lenbcorarray bcors will be processed"
 
 for bcorprefix in ${bcorarray[@]}
 do
-    $rpath/Rscript GetSNPs.R $bcorprefix.bcor $bcorprefix.snps
+    $rpath/Rscript $scriptspath/GetSNPs.R $bcorprefix.bcor $bcorprefix.snps
 done
 
 ## Generate lower diags
 
 for bcorprefix in ${bcorarray[@]}
 do
-    sh Pairwise_Lower_Diag.sh <(awk '{print $2}' $bcorprefix.snps | uniq) $bcorprefix.lower.diag.names
+    sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $1}' $bcorprefix.snps | uniq) $bcorprefix.lower.diag.names
 done
     
 ### Make merged cor file - first two bcors
@@ -100,13 +106,13 @@ done
 
 ## Combine snps
 
-cat <(awk 'NR > 2 {print}' <(sed '$d' $bcor1.snps)) <(awk 'NR > 2 {print}' <(sed '$d' $bcor2.snps)) | sort -k4,4g > $output.snps
+cat $bcor1.snps $bcor2.snps | sort -k4,4g > $output.snps
 
 ## Generate lower diags
 
-sh Pairwise_Lower_Diag.sh <(awk '{print $2}' $output.snps | uniq) $output.lower.diag.names
+sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $1}' $output.snps | uniq) $output.lower.diag.names
     
-$rpath/Rscript Make_Merged_Cor_File.R \
+$rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
 	       $bcor1.bcor \
 	       $bcor1.lower.diag.names \
 	       $bcor2.bcor \
@@ -116,20 +122,20 @@ $rpath/Rscript Make_Merged_Cor_File.R \
 
 if [ $lenbcorarray -gt 2 ]
 then
-    for bcorprefix in ${bcorarray[@]}
+    for bcorprefix in ${bcorarray[@]:2}
     do
 	
 	## Combine snps
 	
-	cat <(awk 'NR > 2 {print}' <(sed '$d' $bcorprefix.snps)) <(awk 'NR > 2 {print}' <(sed '$d' $output.snps)) | sort -k4,4g > temp.snps
+	cat $bcorprefix.snps $output.snps | sort -k4,4g > temp.snps
 			
 	## Generate lower diags
 
-	sh Pairwise_Lower_Diag.sh <(awk '{print $2}' $output.snps | uniq) $output.lower.diag.names
+	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $1}' $output.snps | uniq) $output.lower.diag.names
 
-	sh Pairwise_Lower_Diag.sh <(awk '{print $2}' temp.snps | uniq) temp.lower.diag.names	
+	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $1}' temp.snps | uniq) temp.lower.diag.names	
 	
-	$rpath/Rscript Make_Merged_Cor_File.R \
+	$rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
 		   $output.bcor \
 		   $output.lower.diag.names \
 		   $bcorprefix.bcor \
@@ -140,4 +146,4 @@ then
     
 fi
 
-Rscript Convert_NAs_To_Zeroes.R $output.bcor
+Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor

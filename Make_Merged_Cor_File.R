@@ -287,9 +287,11 @@ if(Clevel == 3){
     print(length(Second_Cors))
 
     ## Set missing code to NA - this includes the missing code specified in http://www.christianbenner.com/bcor_v1.1.html
-
+    ## Certain chunks seem to generate a unusually large number of -0.25s that don't correlate with PLINK - this may be a side effect of the abs() set below. Set the values that without abs() -> -1.75 to NA
+    
     Second_Cors[Second_Cors == 208 ] <- NA
-
+    Second_Cors[Second_Cors == -48 ] <- NA
+    
     ## Convert to float format
 
     Second_Cors_Float <- 2 ^ (2 - 8) * abs(Second_Cors) - 1
@@ -306,8 +308,10 @@ if(Clevel == 2){
     print(length(Second_Cors))
 
     ## Set missing code to NA - this includes the missing code specified in http://www.christianbenner.com/bcor_v1.1.html
-
+    ## Certain chunks seem to generate a unusually large number of -0.25s that don't correlate with PLINK - this may be a side effect of the abs() set below. Set the values that without abs() -> -1.75 to NA
+    
     Second_Cors[Second_Cors == 14987979559889010688 ] <- NA
+    Second_Cors[Second_Cors == -3458764513820540928 ] <- NA
 
     ## Convert to float format
 
@@ -325,9 +329,11 @@ if(Clevel == 1){
     print(length(Second_Cors))
 
     ## Set missing code to NA - this includes the missing code specified in http://www.christianbenner.com/bcor_v1.1.html
-
+    ## Certain chunks seem to generate a unusually large number of -0.25s that don't correlate with PLINK - this may be a side effect of the abs() set below. Set the values that without abs() -> -1.75 to NA
+    
     Second_Cors[Second_Cors == 3489660928 ] <- NA
-
+    Second_Cors[Second_Cors == -805306368 ] <- NA
+    
     ## Convert to float format
 
     Second_Cors_Float <- 2 ^ (2 - 32) * abs(Second_Cors) - 1
@@ -344,9 +350,11 @@ if(Clevel == 0){
     print(length(Second_Cors))
 
     ## Set missing code to NA - this includes the missing code specified in http://www.christianbenner.com/bcor_v1.1.html
-
+    ## Certain chunks seem to generate a unusually large number of -0.25s that don't correlate with PLINK - this may be a side effect of the abs() set below. Set the values that without abs() -> -1.75 to NA
+    
     Second_Cors[Second_Cors == 53248 ] <- NA
-
+    Second_Cors[Second_Cors == -12288 ] <- NA
+    
     ## Convert to float format
 
     Second_Cors_Float <- 2 ^ (2 - 16) * abs(Second_Cors) - 1
