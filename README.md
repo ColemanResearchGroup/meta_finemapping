@@ -97,9 +97,11 @@ python3 test_polyfun.py
 MakeMergedCor.bash \
 --rpath=[path to R executable, not including executable itself] \
 --bcors=[quoted, space-delimited list of full paths to each bcor prefix, not including ".bcor"] \
---output=[full path to desired output prefix] 
+--output=[full path to desired output prefix] \
+--scriptpath=[path to meta_finemapping scripts, defaults to current directory] \
+--na2zero=[whether to run the final conversion of NAs to 0s, TRUE (default) / FALSE]
 
-# e.g. MakeMergedCor.bash --rpath=/path/to/R/bin --bcors="/path/to/mybcors/first_bcor /path/to/mybcors/second_bcor /path/to/somewhere/else/third_bcor" --output=/path/to/myoutput/merged_bcors
+# e.g. MakeMergedCor.bash --rpath=/path/to/R/bin --bcors="/path/to/mybcors/first_bcor /path/to/mybcors/second_bcor /path/to/somewhere/else/third_bcor" --output=/path/to/myoutput/merged_bcors --scriptpath=. --na2zero=TRUE
 
 # Run MakeMergedCor.bash without options to get full help text
 

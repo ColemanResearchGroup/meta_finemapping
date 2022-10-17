@@ -24,6 +24,7 @@ while getopts :-: OPT; do
 	rpath )         needs_arg; rpath="$OPTARG" ;;
 	bcors )         needs_arg; bcors="$OPTARG" ;;
 	output )        needs_arg; output="$OPTARG" ;;
+	na2zero )        needs_arg; na2zero="$OPTARG" ;;	
 	??* )           die "Illegal option --$OPT" ;;  # bad long option
 	? )             exit 2 ;;  # bad short option (error reported via getopts)
     esac
@@ -58,6 +59,13 @@ Note the '--' flags and the necessity for arguments to be attached to flags with
         - OPTIONAL
         - Path to meta_finemapping scripts
 	- Defaults to "." if not set 
+    --na2zero
+        - OPTIONAL
+        - TRUE/FALSE
+        - If TRUE (default), sets any pairwise LD estimates with a value of NA in the final output to be 0
+	- If FALSE, leaves them as NA
+	- Set this to FALSE if additional bcors need to added to the meta-analysis that are not in current run
+	- Set this to TRUE if all bcors are analysed in one run (or if it is the final run of the meta-analysis)   
 "
     exit
 fi
@@ -146,4 +154,7 @@ then
     
 fi
 
-Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor
+if [ $na2zero == "TRUE" ] || [ $na2zero == "T" ]
+then
+    $rpath/Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor
+fi
