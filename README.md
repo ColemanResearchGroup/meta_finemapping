@@ -20,6 +20,7 @@ For combining LDStore files, this pipeline depends on:
 For fine-mapping, this pipeline depends on:
 
 - [PolyFun](https://github.com/omerwe/polyfun)
+- [Anaconda](https://www.anaconda.com/products/distribution)
 - [SuSie](https://github.com/stephenslab/susieR)
 - [Finemap](http://www.christianbenner.com/#)
   * Only one of FineMap and SuSie is needed, both are installed below
@@ -40,6 +41,8 @@ In addition, the pipeline would not exist without the previous work of, amongst 
 ## Installation of dependencies
 
 ```{sh InstallDependencies}
+
+### Download anaconda, as described at https://www.anaconda.com/products/distribution
 
 ### Get PolyFun
 
