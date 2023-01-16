@@ -20,6 +20,7 @@ For combining LDStore files, this pipeline depends on:
 For fine-mapping, this pipeline depends on:
 
 - [PolyFun](https://github.com/omerwe/polyfun)
+- [Anaconda](https://www.anaconda.com/products/distribution)
 - [SuSie](https://github.com/stephenslab/susieR)
 - [Finemap](http://www.christianbenner.com/#)
   * Only one of FineMap and SuSie is needed, both are installed below
@@ -41,6 +42,8 @@ In addition, the pipeline would not exist without the previous work of, amongst 
 
 ```{sh InstallDependencies}
 
+### Download anaconda, as described at https://www.anaconda.com/products/distribution
+
 ### Get PolyFun
 
 # Clone polyfun from GitHub
@@ -50,18 +53,11 @@ git clone https://github.com/omerwe/polyfun
 # Change directory to polyfun folder
 
 cd polyfun
+conda env create -f polyfun.yml
+conda activate polyfun
 
-### Load python as python3
-
-### Load R as R
-
-### Download PolyFun Modules to local  - NB: This is running in python 3.7.3
-
-sh ./DownloadPolyFunModules.sh
-
-### Install Ckmeans.1d.dp and Susie
-
-Rscript InstallCkmeansAndSusie.R
+## 'conda activate' does not work on all systems
+## If you have issues, try 'source activate'
 
 ### Install FineMap and LDStore2
 
@@ -75,7 +71,7 @@ wget http://www.christianbenner.com/finemap_v1.4_x86_64.tgz
 tar xvf finemap_v1.4_x86_64.tgz
 
 cd ..
-
+ 
 # Get LDStore
 
 wget http://www.christianbenner.com/ldstore_v2.0_x86_64.tgz
