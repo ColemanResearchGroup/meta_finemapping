@@ -50,33 +50,24 @@ git clone https://github.com/omerwe/polyfun
 # Change directory to polyfun folder
 
 cd polyfun
+conda env create -f polyfun.yml
+conda activate polyfun
 
-#### CHANGE THE BELOW TO CONDA ####
-####
-#### ### Load python as python3
-####
-#### ### Load R as R
-#### 
-#### ### Download PolyFun Modules to local  - NB: This is running in python 3.7.3
-####
-#### sh ./DownloadPolyFunModules.sh
-####
-#### ### Install Ckmeans.1d.dp and Susie
-####
-#### Rscript InstallCkmeansAndSusie.R
-####
-#### ### Install FineMap and LDStore2
-####
-#### # Return to origin
-####
-#### cd ..
-####
-#### # Get Finemap
-####
-#### wget http://www.christianbenner.com/finemap_v1.4_x86_64.tgz
-#### tar xvf finemap_v1.4_x86_64.tgz
-####
-#### cd ..
+## 'conda activate' does not work on all systems
+## If you have issues, try 'source activate'
+
+### Install FineMap and LDStore2
+
+# Return to origin
+
+cd ..
+
+# Get Finemap
+
+wget http://www.christianbenner.com/finemap_v1.4_x86_64.tgz
+tar xvf finemap_v1.4_x86_64.tgz
+
+cd ..
  
 # Get LDStore
 
