@@ -688,7 +688,6 @@ if(Clevel == 0){
 
     Joined_Cors <- ifelse(is.na(Joined_Cors_Float_DF$cor), NA, as.integer((Joined_Cors_Float_DF$cor + 1) / (2 ^ (2 - 16))))
     Joined_Cors[is.na(Joined_Cors)] <- as.integer(53248)
-    Joined_Cors[Joined_Cors == 32768] <- as.integer(-32768)
 
     writeBin(Joined_Cors, to.write, size = 2, endian="little")
 
