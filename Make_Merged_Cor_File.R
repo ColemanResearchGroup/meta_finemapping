@@ -655,13 +655,12 @@ for(i in 1:Joined_NSNPs){
 }
 
 
-## Write correlations out - need to convert from float, and reset NAs -> 208, 128 -> -128
+## Write correlations out - need to convert from float, and reset NAs -> 208
 
 if(Clevel == 3){
 
     Joined_Cors <- ifelse(is.na(Joined_Cors_Float_DF$cor), NA, as.integer((Joined_Cors_Float_DF$cor + 1) / (2 ^ (2 - 8))))
     Joined_Cors[is.na(Joined_Cors)] <- as.integer(208)
-    Joined_Cors[Joined_Cors == 128] <- as.integer(-128)
 
     writeBin(Joined_Cors, to.write, size = 1, endian="little")
 
