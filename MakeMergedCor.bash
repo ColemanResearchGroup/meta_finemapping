@@ -114,7 +114,7 @@ done
 
 ## Combine snps
 
-cat $bcor1.snps $bcor2.snps | sort -k4,4g > $output.snps
+cat $bcor1.snps $bcor2.snps | sort -k2,2g > $output.snps
 
 ## Generate lower diags
 
