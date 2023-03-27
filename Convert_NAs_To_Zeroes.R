@@ -237,7 +237,7 @@ for(i in 1:NSNPs){
 if(Clevel == 3){
 
     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 8))), as.integer((Cors_Float + 1) / (2 ^ (2 - 8))))
-#    Cors[Cors == 128] <- as.integer(-128)
+    #Cors[Cors == 128] <- as.integer(-128)
 
     writeBin(Cors, to.write, size = 1, endian="little")
 
@@ -246,7 +246,7 @@ if(Clevel == 3){
 if(Clevel == 2){
 
     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 64))), as.integer((Cors_Float + 1) / (2 ^ (2 - 64))))
-#    Cors[Cors == 9223372036854775808] <- as.integer(-9223372036854775808)
+    #Cors[Cors == 9223372036854775808] <- as.integer(-9223372036854775808)
 
     writeBin(Cors, to.write, size = 8, endian="little")
 
@@ -255,7 +255,7 @@ if(Clevel == 2){
 if(Clevel == 1){
 
     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 32))), as.integer((Cors_Float + 1) / (2 ^ (2 - 32))))
-#    Cors[Cors == 2147483648] <- as.integer(-2147483648)
+    #Cors[Cors == 2147483648] <- as.integer(-2147483648)
 
     writeBin(Cors, to.write, size = 4, endian="little")
 
@@ -264,7 +264,7 @@ if(Clevel == 1){
 if(Clevel == 0){
 
     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 16))), as.integer((Cors_Float + 1) / (2 ^ (2 - 16))))
-#    Cors[Cors == 32768] <- as.integer(-32768)
+    #Cors[Cors == 32768] <- as.integer(-32768)
 
     writeBin(Cors, to.write, size = 2, endian="little")
 
