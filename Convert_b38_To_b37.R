@@ -217,11 +217,28 @@ b38_b37$Allele_Concordance <- ifelse(is.na(b38_b37$A1), "MissingInb38",
                                   ifelse(is.na(b38_b37$A1_b37), "MissingInb37",
                                       ifelse(b38_b37$A1 == b38_b37$A1_b37 && b38_b37$A2 == b38_b37$A2_b37, "Same",
                                           ifelse(b38_b37$A1 == b38_b37$A2_b37 && b38_b37$A2 == b38_b37$A1_b37, "A1A2Swap", 
-                                              ifelse( TODO - allele code
-                                          NA)
-                                      )
-                                  )
-                              )
+                                              ifelse( ( (b38_b37$A1 == "A" & b38_b37$A1_b37 == "T") |
+							       	                    (b38_b37$A1 == "C" & b38_b37$A1_b37 == "G") |
+								                        (b38_b37$A1 == "G" & b38_b37$A1_b37 == "C") |
+								                        (b38_b37$A1 == "T" & b38_b37$A1_b37 == "A") ) &
+								                      ( (b38_b37$A2 == "A" & b38_b37$A2_b37 == "T") |
+							       	                    (b38_b37$A2 == "C" & b38_b37$A2_b37 == "G") |
+								                        (b38_b37$A2 == "G" & b38_b37$A2_b37 == "C") |
+								                        (b38_b37$A2 == "T" & b38_b37$A2_b37 == "A") ), "Flip",
+							                       ifelse( ( (b38_b37$A1 == "A" & b38_b37$A2_b37 == "T") |
+							       	                         (b38_b37$A1 == "C" & b38_b37$A2_b37 == "G") |
+								                             (b38_b37$A1 == "G" & b38_b37$A2_b37 == "C") |
+								                             (b38_b37$A1 == "T" & b38_b37$A2_b37 == "A") ) &
+								                           ( (b38_b37$A2 == "A" & b38_b37$A1_b37 == "T") |
+							       	                         (b38_b37$A2 == "C" & b38_b37$A1_b37 == "G") |
+								                             (b38_b37$A2 == "G" & b38_b37$A1_b37 == "C") |
+								                             (b38_b37$A2 == "T" & b38_b37$A1_b37 == "A") ), "FlipSwap", NA
+                                                         )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
 
 if(sum(is.na(b38_b37$Allele_Concordance)) > 0){
     stop("Alleles don't agree!")
@@ -253,13 +270,41 @@ BCor_Identifiers_b38_b37 <- left_join(BCor_Identifiers, b38_b37)
 
 ## Confirm allele concordance
 
-TODO - allele code from above
+# Still shouldn't be any NAs, so break if there are
+
+BCor_Identifiers_b38_b37$Allele_Concordance <- ifelse(is.na(BCor_Identifiers_b38_b37$A1), "MissingInb38",
+                                                   ifelse(BCor_Identifiers_b38_b37$A1 == BCor_Identifiers_b38_b37$allele1 && BCor_Identifiers_b38_b37$A2 == BCor_Identifiers_b38_b37$allele2, "Same",
+                                                       ifelse(BCor_Identifiers_b38_b37$A1 == BCor_Identifiers_b38_b37$allele2 && BCor_Identifiers_b38_b37$A2 == BCor_Identifiers_b38_b37$allele1, "A1A2Swap", 
+                                                           ifelse( ( (BCor_Identifiers_b38_b37$A1 == "A" & BCor_Identifiers_b38_b37$allele1 == "T") |
+                                                                     (BCor_Identifiers_b38_b37$A1 == "C" & BCor_Identifiers_b38_b37$allele1 == "G") |
+                                                                     (BCor_Identifiers_b38_b37$A1 == "G" & BCor_Identifiers_b38_b37$allele1 == "C") |
+                                                                     (BCor_Identifiers_b38_b37$A1 == "T" & BCor_Identifiers_b38_b37$allele1 == "A") ) &
+                                                                   ( (BCor_Identifiers_b38_b37$A2 == "A" & BCor_Identifiers_b38_b37$allele2 == "T") |
+                                                                     (BCor_Identifiers_b38_b37$A2 == "C" & BCor_Identifiers_b38_b37$allele2 == "G") |
+                                                                     (BCor_Identifiers_b38_b37$A2 == "G" & BCor_Identifiers_b38_b37$allele2 == "C") |
+                                                                     (BCor_Identifiers_b38_b37$A2 == "T" & BCor_Identifiers_b38_b37$allele2 == "A") ), "Flip",
+                                                                 ifelse( ( (BCor_Identifiers_b38_b37$A1 == "A" & BCor_Identifiers_b38_b37$allele2 == "T") |
+                                                                           (BCor_Identifiers_b38_b37$A1 == "C" & BCor_Identifiers_b38_b37$allele2 == "G") |
+                                                                           (BCor_Identifiers_b38_b37$A1 == "G" & BCor_Identifiers_b38_b37$allele2 == "C") |
+                                                                           (BCor_Identifiers_b38_b37$A1 == "T" & BCor_Identifiers_b38_b37$allele2 == "A") ) &
+                                                                         ( (BCor_Identifiers_b38_b37$A2 == "A" & BCor_Identifiers_b38_b37$allele1 == "T") |
+                                                                           (BCor_Identifiers_b38_b37$A2 == "C" & BCor_Identifiers_b38_b37$allele1 == "G") |
+                                                                           (BCor_Identifiers_b38_b37$A2 == "G" & BCor_Identifiers_b38_b37$allele1 == "C") |
+                                                                           (BCor_Identifiers_b38_b37$A2 == "T" & BCor_Identifiers_b38_b37$allele1 == "A") ), "FlipSwap", NA
+                                                                       )
+                                                                  )
+                                                              )
+                                                          )
+                                                      )
+
+if(sum(is.na(b38_b37$Allele_Concordance)) > 0){
+    stop("Alleles don't agree between BCor and reference!")
+}
 
 ## Replace position with BP_b37
 
-TODO - as above
-
-TODO - what happens if the identifier is not in b38_b37 - this shouldnt happen, so stop with an error.
+BCor_Identifiers <- BCor_Identifiers_b38_b37[,c("chromosome", "BP_b37", "LBlock", "Zline", "Lrsid", "rsid", "Lchr", "La1", "allele1", "La2", "allele2")]
+names(BCor_Identifiers)[names(BCor_Identifiers) == "BP_b37"] <- "position"
 
 # Show head of converted BCor_Identifiers
 
