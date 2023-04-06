@@ -1,4 +1,4 @@
-### Run as Rscript UnpackBCOR.R [.bcor] 
+### Run as Rscript UnpackBCOR.R [.bcor] [output root name]
 
 ### Install packages - unhash below if needed
 
@@ -88,24 +88,185 @@ for(i in 1:NSNPs){
 print("BCor_Identifiers 1")
 print(head(BCor_Identifiers))
 
+if(Clevel == 3){
 
+    ##  Store correlations in vector
+
+    Cors <- readBin(to.read, size = 1, n = NSNPs * (1 + NSNPs) / 2 - NSNPs, what=integer(), endian="little")
+
+    print("Cors 1")
+    print(head(Cors))
+    print(length(Cors))
+}
+
+if(Clevel == 2){
+
+    ##  Store correlations in vector
+
+    Cors <- readBin(to.read, size = 8, n = NSNPs * (1 + NSNPs) / 2 - NSNPs, what=integer(), endian="little")
+
+    print("Cors 1")
+    print(head(Cors))
+    print(length(Cors))
+
+}
+
+if(Clevel == 1){
+
+    ##  Store correlations in vector
+
+    Cors <- readBin(to.read, size = 4, n = NSNPs * (1 + NSNPs) / 2 - NSNPs, what=integer(), endian="little")
+
+    print("Cors 1")
+    print(head(Cors))
+    print(length(Cors))
+
+}
+
+if(Clevel == 0){
+
+    ##  Store correlations in vector
+
+    Cors <- readBin(to.read, size = 2, n = NSNPs * (1 + NSNPs) / 2 - NSNPs, what=integer(), endian="little")
+
+    print("Cors 1")
+    print(head(Cors))
+    print(length(Cors))
+
+}
 
 ### Write out header information
 
 sink(paste0(args[2],".bcor.header.txt"))
 
-print(paste0("Header information from ",args[1],".bcor, as described at http://christianbenner.com/bcor_v1.1.html"))
-print(paste0("MagicNum: ", MagicNum))
-print(paste0("SBCOR_file: ", SBCOR_file))
-print(paste0("NSamples: ", NSamples))
-print(paste0("NSNPs: ", NSNPs))
-print(paste0("Clevel: ", Clevel))
-print(paste0("SNPStart: ", SNPStart))
+cat(paste0("Header information from ",args[1],".bcor, as described at http://christianbenner.com/bcor_v1.1.html"),
+    paste0("MagicNum: ", MagicNum),
+    paste0("SBCOR_file: ", SBCOR_file),
+    paste0("NSamples: ", NSamples),
+    paste0("NSNPs: ", NSNPs),
+    paste0("Clevel: ", Clevel),
+    paste0("SNPStart: ", SNPStart),
+    sep="\n")
 
 sink()
 
 ### Write out SNP identifiers
 
+write.table(BCor_Identifiers, file=paste0(args[2],".bcor.identifiers.txt"), col.names=F, row.names=F, quote=F)
+
+### Write out correlations
+
+write.table(Cors, file=paste0(args[2],".bcor.correlations.txt"), col.names=F, row.names=F, quote=F)
+
+############################################################################
+############################################################################
+################## ADDITIONAL CODE - NOT RUN, BUT USEFUL! ##################
+############################################################################
+############################################################################
+
+# ### Convert back to bcor format
+
+# ## Initiate output
+# to.write <- file(args[1], "wb")
+
+# # Write magic number 
+# writeBin(charToRaw(MagicNum), to.write, size = 1, endian="little", useBytes=TRUE)
+
+# print("MagicNum out")
+# print(MagicNum)
+
+# # Write Bcor size - this is SBCOR_file
+# writeBin(SBCOR_file, to.write, size = 8, endian="little")
+
+# print("SBCOR_file out")
+# print(SBCOR_file)
+
+# # Write number of samples 
+# writeBin(as.integer(NSamples), to.write, size = 4, endian="little")
+
+# print("NSamples out")
+# print(as.integer(NSamples))
+
+# # Write number of SNPs
+
+# writeBin(as.integer(NSNPs), to.write, size = 4, endian="little")
+
+# print("NSNPs out")
+# print(NSNPs)
+
+# # Write compression level - always the same, so can use the first bcor one
+# writeBin(Clevel, to.write, size = 1, endian="little")
+
+# print("Clevel out")
+# print(Clevel)
+
+# # Write SNP start point
+
+# writeBin(SNPStart, to.write, size = 8, endian="little")
+
+# print("SNPStart out")
+# print(SNPStart)
+
+# # Write metadata out
+# for(i in 1:NSNPs){
+#     LBlockOut <- as.integer(20 +               
+#               nchar(BCor_Identifiers$rsid[i]) + 
+#               nchar(BCor_Identifiers$chromosome[i]) + 
+#               nchar(BCor_Identifiers$allele1[i]) + 
+#               nchar(BCor_Identifiers$allele2[i]))
+#     writeBin(LBlockOut, to.write, size = 4, endian="little")
+#     writeBin(as.integer(i - 1), to.write, size = 4, endian="little")
+#     writeBin(nchar(BCor_Identifiers$rsid[i]), to.write, size = 2, endian="little")
+#     writeBin(charToRaw(BCor_Identifiers$rsid[i]), to.write, size = 1, endian="little", useBytes=TRUE)
+#     writeBin(BCor_Identifiers$position[i], to.write, size = 4, endian="little")
+#     writeBin(nchar(BCor_Identifiers$chromosome[i]), to.write, size = 2, endian="little")
+#     writeBin(charToRaw(as.character(BCor_Identifiers$chromosome[i])), to.write, size = 1, endian="little", useBytes=TRUE)
+#     writeBin(nchar(BCor_Identifiers$allele1[i]), to.write, size = 4, endian="little")
+#     writeBin(charToRaw(BCor_Identifiers$allele1[i]), to.write, size = 1, endian="little", useBytes=TRUE)
+#     writeBin(nchar(BCor_Identifiers$allele2[i]), to.write, size = 4, endian="little")
+#     writeBin(charToRaw(BCor_Identifiers$allele2[i]), to.write, size = 1, endian="little", useBytes=TRUE)
+# }
 
 
-write.table(BCor_Identifiers, file=args[2], col.names=F, row.names=F, quote=F)
+# ## Write correlations out - need to convert from float, and reset NAs -> 0, 128 -> -128
+
+# if(Clevel == 3){
+
+#     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 8))), as.integer((Cors_Float + 1) / (2 ^ (2 - 8))))
+#     #Cors[Cors == 128] <- as.integer(-128)
+
+#     writeBin(Cors, to.write, size = 1, endian="little")
+
+# }
+
+# if(Clevel == 2){
+
+#     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 64))), as.integer((Cors_Float + 1) / (2 ^ (2 - 64))))
+#     #Cors[Cors == 9223372036854775808] <- as.integer(-9223372036854775808)
+
+#     writeBin(Cors, to.write, size = 8, endian="little")
+
+# }
+
+# if(Clevel == 1){
+
+#     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 32))), as.integer((Cors_Float + 1) / (2 ^ (2 - 32))))
+#     #Cors[Cors == 2147483648] <- as.integer(-2147483648)
+
+#     writeBin(Cors, to.write, size = 4, endian="little")
+
+# }
+
+# if(Clevel == 0){
+
+#     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 16))), as.integer((Cors_Float + 1) / (2 ^ (2 - 16))))
+#     #Cors[Cors == 32768] <- as.integer(-32768)
+
+#     writeBin(Cors, to.write, size = 2, endian="little")
+
+# }
+
+# close(to.write)
+
+# print("Cors out")
+# print(length(Cors))
