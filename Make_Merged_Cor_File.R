@@ -88,6 +88,10 @@ for(i in 1:NSNPs){
 
 BCor_Identifiers$chromosome <- as.character(as.numeric(BCor_Identifiers$chromosome))
 
+### MODIFICATION 2023-04-20 – Move rsID to CHR_POS
+
+BCor_Identifiers$rsid <- paste(BCor_Identifiers$chromosome, BCor_Identifiers$position, sep="_")
+
 print("BCor_Identifiers 1")
 print(head(BCor_Identifiers))
 
@@ -272,6 +276,10 @@ for(i in 1:Second_NSNPs){
 }
 
 Second_BCor_Identifiers$chromosome <- as.character(as.numeric(Second_BCor_Identifiers$chromosome))
+
+### MODIFICATION 2023-04-20
+
+Second_BCor_Identifiers$rsid <- paste(Second_BCor_Identifiers$chromosome, Second_BCor_Identifiers$position, sep="_")
 
 print("BCor_Identifiers 2")
 print(head(Second_BCor_Identifiers))

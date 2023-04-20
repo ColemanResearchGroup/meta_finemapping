@@ -102,10 +102,11 @@ do
 done
 
 ## Generate lower diags
+## MODIFICATION 2023-04-20: Change from matching rsIDs to matching CHR_POS
 
 for bcorprefix in ${bcorarray[@]}
 do
-    sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $1}' $bcorprefix.snps | uniq) $bcorprefix.lower.diag.names
+    sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $bcorprefix.snps | uniq) $bcorprefix.lower.diag.names
 done
     
 ### Make merged cor file - first two bcors
@@ -116,9 +117,11 @@ done
 
 cat $bcor1.snps $bcor2.snps | sort -k2,2g > $output.snps
 
-## Generate lower diags
 
-sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $1}' $output.snps | uniq) $output.lower.diag.names
+## Generate lower diags
+## MODIFICATION 2023-04-20: Change from matching rsIDs to matching CHR_POS
+
+sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $output.snps | uniq) $output.lower.diag.names
     
 $rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
 	       $bcor1.bcor \
@@ -135,13 +138,13 @@ then
 	
 	## Combine snps
 	
-	cat $bcorprefix.snps $output.snps | sort -k4,4g > temp.snps
+	cat $bcorprefix.snps $output.snps | sort -k2,2g > temp.snps
 			
 	## Generate lower diags
 
-	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $1}' $output.snps | uniq) $output.lower.diag.names
+	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $output.snps | uniq) $output.lower.diag.names
 
-	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $1}' temp.snps | uniq) temp.lower.diag.names	
+	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' temp.snps | uniq) temp.lower.diag.names	
 	
 	$rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
 		   $output.bcor \
@@ -158,3 +161,4 @@ if [ $na2zero == "TRUE" ] || [ $na2zero == "T" ]
 then
     $rpath/Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor
 fi
+.
