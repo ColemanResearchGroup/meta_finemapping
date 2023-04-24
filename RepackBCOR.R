@@ -13,6 +13,10 @@ print(args)
 
 # install.packages("data.table")
 
+### Load data.table
+
+library(data.table)
+
 ### Read in bcor header
 ### Format is e.g.
 # Header information from /home/ivm/GWAS_MDD/LDstore/LDstore_R5_chr10_chrchr10_102462997_103164997.bcor.bcor, as described at http://christianbenner.com/bcor_v1.1.html
@@ -48,7 +52,7 @@ print(NSamples)
 
 # Get number of SNPs (NSNPs) for which correlations are available
 
-NSNPs <- readBin(to.read, size = 4, what=integer(), endian="little")
+NSNPs <- as.numeric(BCor_Header[4,2])
 
 print("NSNPs 1")
 print(NSNPs)
@@ -59,46 +63,44 @@ print(NSNPs)
 #     Clevel = 2 indicates 8 bytes
 #     Clevel = 3 indicates 1 bytes
 
-Clevel <- readBin(to.read, size = 1, what=integer(), endian="little")
+Clevel <- as.numeric(BCor_Header[5,2])
 
 print("Clevel 1")
 print(Clevel)
 
 # Get start position of the SNP correlations (SNPStart)
 
-SNPStart <- readBin(to.read, size = 8, what=integer(), endian="little")
+SNPStart <- as.numeric(BCor_Header[6,2])
 
 print("SNPStart 1")
 print(SNPStart)
 
-## Make meta data (SNPS, alleles etc)
+### Read in bcor meta data (SNPS, alleles etc)
+### Format is e.g.
+### chr10_102463206_T_C 102463206 chr10 T C 46 0 19 5 1 1
+### chr10_102463274_G_A 102463274 chr10 G A 46 1 19 5 1 1
+### chr10_102463871_T_C 102463871 chr10 T C 46 2 19 5 1 1
 
-BCor_Identifiers <- data.frame(rsid = NA, position = integer(NSNPs), chromosome = NA, allele1 = NA, allele2 = NA)
+BCor_Identifiers <- fread(args[2], data.table=F, head=F)
 
-for(i in 1:NSNPs){
-    BCor_Identifiers$LBlock[i] <- readBin(to.read, size = 4, what=integer(), endian="little")
-    BCor_Identifiers$Zline[i] <- readBin(to.read, size = 4, what=integer(), endian="little")
-    BCor_Identifiers$Lrsid[i] <- readBin(to.read, size = 2, what=integer(), endian="little")
-    BCor_Identifiers$rsid[i] <- rawToChar(readBin(to.read, size = 1, n = BCor_Identifiers$Lrsid[i], what=raw(), endian="little"))
-    BCor_Identifiers$position[i] <- readBin(to.read, size = 4, what=integer(), endian="little")
-    BCor_Identifiers$Lchr[i] <- readBin(to.read, size = 2, what=integer(), endian="little")
-    BCor_Identifiers$chromosome[i] <- rawToChar(readBin(to.read, size = 1, n = BCor_Identifiers$Lchr[i], what=raw(), endian="little"))
-    BCor_Identifiers$La1[i] <- readBin(to.read, size = 4, what=integer(), endian="little")
-    BCor_Identifiers$allele1[i] <- rawToChar(readBin(to.read, size = 1, n = BCor_Identifiers$La1[i], what=raw(), endian="little"))
-    BCor_Identifiers$La2[i] <- readBin(to.read, size = 4, what=integer(), endian="little")
-    BCor_Identifiers$allele2[i] <- rawToChar(readBin(to.read, size = 1, n = BCor_Identifiers$La2[i], what=raw(), endian="little"))
-}
+names(BCor_Identifiers) <- c("rsid", "position", "chromosome", "allele1", "allele2", "LBlock", "Zline", "Lrsid", "Lchr", "La1", "La2") 
 
-BCor_Identifiers$chromosome <- as.character(as.numeric(BCor_Identifiers$chromosome))
+BCor_Identifiers$chromosome <- as.character(as.numeric(grep(pattern = "chr", x = BCor_Identifiers$chromosome, replacement = "")))
 
 print("BCor_Identifiers 1")
 print(head(BCor_Identifiers))
+
+### Read in bcor correlations
+### Format is e.g.
+### 17881
+### 32744
+### 32527
 
 if(Clevel == 3){
 
     ##  Store correlations in vector
 
-    Cors <- readBin(to.read, size = 1, n = NSNPs * (1 + NSNPs) / 2 - NSNPs, what=integer(), endian="little")
+    Cors <- fread(args[3], data.table=F, head=F)
 
     print("Cors 1")
     print(head(Cors))
@@ -119,7 +121,7 @@ if(Clevel == 2){
 
     ##  Store correlations in vector
 
-    Cors <- readBin(to.read, size = 8, n = NSNPs * (1 + NSNPs) / 2 - NSNPs, what=integer(), endian="little")
+    Cors <- fread(args[3], data.table=F, head=F)
 
     print("Cors 1")
     print(head(Cors))
@@ -140,7 +142,7 @@ if(Clevel == 1){
 
     ##  Store correlations in vector
 
-    Cors <- readBin(to.read, size = 4, n = NSNPs * (1 + NSNPs) / 2 - NSNPs, what=integer(), endian="little")
+    Cors <- fread(args[3], data.table=F, head=F)
 
     print("Cors 1")
     print(head(Cors))
@@ -161,7 +163,7 @@ if(Clevel == 0){
 
     ##  Store correlations in vector
 
-    Cors <- readBin(to.read, size = 2, n = NSNPs * (1 + NSNPs) / 2 - NSNPs, what=integer(), endian="little")
+    Cors <- fread(args[3], data.table=F, head=F)
 
     print("Cors 1")
     print(head(Cors))
@@ -244,13 +246,12 @@ for(i in 1:NSNPs){
     writeBin(charToRaw(BCor_Identifiers$allele2[i]), to.write, size = 1, endian="little", useBytes=TRUE)
 }
 
-
-## Write correlations out - need to convert from float, and reset NAs -> 0, 128 -> -128
+## Write correlations out - need to convert from float, and reset NAs -> 208
 
 if(Clevel == 3){
 
-    Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 8))), as.integer((Cors_Float + 1) / (2 ^ (2 - 8))))
-    #Cors[Cors == 128] <- as.integer(-128)
+    Cors <- ifelse(is.na(Cors_Float_DF$cor), NA, as.integer((Cors_Float_DF$cor + 1) / (2 ^ (2 - 8))))
+    Cors[is.na(Cors)] <- as.integer(208)
 
     writeBin(Cors, to.write, size = 1, endian="little")
 
@@ -258,8 +259,8 @@ if(Clevel == 3){
 
 if(Clevel == 2){
 
-    Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 64))), as.integer((Cors_Float + 1) / (2 ^ (2 - 64))))
-    #Cors[Cors == 9223372036854775808] <- as.integer(-9223372036854775808)
+    Cors <- ifelse(is.na(Cors_Float_DF$cor), NA, as.integer((Cors_Float_DF$cor + 1) / (2 ^ (2 - 64))))
+    Cors[is.na(Cors)] <- as.integer(14987979559889010688)
 
     writeBin(Cors, to.write, size = 8, endian="little")
 
@@ -267,8 +268,8 @@ if(Clevel == 2){
 
 if(Clevel == 1){
 
-    Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 32))), as.integer((Cors_Float + 1) / (2 ^ (2 - 32))))
-    #Cors[Cors == 2147483648] <- as.integer(-2147483648)
+    Cors <- ifelse(is.na(Cors_Float_DF$cor), NA, as.integer((Cors_Float_DF$cor + 1) / (2 ^ (2 - 32))))
+    Cors[is.na(Cors)] <- as.integer(3489660928)
 
     writeBin(Cors, to.write, size = 4, endian="little")
 
@@ -276,8 +277,8 @@ if(Clevel == 1){
 
 if(Clevel == 0){
 
-    Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 16))), as.integer((Cors_Float + 1) / (2 ^ (2 - 16))))
-    #Cors[Cors == 32768] <- as.integer(-32768)
+    Cors <- ifelse(is.na(Cors_Float_DF$cor), NA, as.integer((Cors_Float_DF$cor + 1) / (2 ^ (2 - 16))))
+    Cors[is.na(Cors)] <- as.integer(53248)
 
     writeBin(Cors, to.write, size = 2, endian="little")
 
