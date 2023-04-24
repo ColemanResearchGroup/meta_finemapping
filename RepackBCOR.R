@@ -27,24 +27,21 @@ BCor_Header <- fread(args[1], skip = 1, head = F)
 
 # Get magic number, and convert to character
 
-MagicNum <- as.character(BCor_Header$V2[1])
+MagicNum <- as.character(BCor_Header[1,2])
 
 print("MagicNum")
 print(MagicNum)
 
 # Get size (SBCOR_file) of the BCOR file in bytes
 
-SBCOR_file <- as.numeric(BCor_Header$V2[2])
+SBCOR_file <- as.numeric(BCor_Header[2,2])
 
 print("SBCOR_file")
 print(SBCOR_file)
 
-###### TO DO FROM HERE!!! ######## 
-
-
 # Get number of samples (NSamples) used to compute SNP correlations
 
-NSamples <- readBin(to.read, size = 4, what=integer(), endian="little")
+NSamples <- as.numeric(BCor_Header[3,2])
 
 print("NSamples 1")
 print(NSamples)

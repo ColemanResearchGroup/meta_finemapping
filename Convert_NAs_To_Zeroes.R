@@ -1,11 +1,22 @@
 ### Run as Rscript Convert_NAs_To_Zeroes.R \
-### [.bcor]
+### [.bcor] \
+### [hg37 positions file]
 
 ### Get command line args
 
 args <- commandArgs(trailingOnly=TRUE)
 
 print(args)
+
+### Install data.table and dplyr if necessary
+
+# install.packages("data.table")
+# install.packages("dplyr")
+
+### Load data.table
+
+library(data.table)
+library(dplyr)
 
 ### Read in .bcor
 
@@ -167,6 +178,29 @@ if(Clevel == 0){
 
 print("Cors Float 1")
 print(head(Cors_Float))
+
+### Add rsIDs to BCor_Identifiers
+### HG37_Positions is a file containing all the SNPs in the BCor with the columns "CHR SNP BP" (can contain other columns)
+
+HG37_Positions <- fread(args[2], data.table=F, select=c("CHR","SNP","BP"))
+
+# Add column of CHR_POS ids
+
+HG37_Positions$rsid <- paste(HG37_Positions$CHR, HG37_Positions$BP, sep="_")
+
+# Join BCor_Identifiers with the HG37_Positions, just keeping the same variants as in BCor_Identifiers
+
+BCor_Identifiers_New <- left_join(BCor_Identifiers, HG37_Positions)
+
+print("Missing rsIDs in BCor_Identifiers")
+print(sum(is.na(BCor_Identifiers_New$SNP)))
+
+BCor_Identifiers_New$rsID <- ifelse(!is.na(BCor_Identifiers_New$SNP), BCor_Identifiers_New$SNP, BCor_Identifiers_New$rsID)
+
+BCor_Identifiers <- BCor_Identifiers_New[,c("LBlock", "Zline", "Lrsid", "rsid", "position", "Lchr", "chromosome", "La1", "allele1", "La2", "allele2")]
+
+print("BCor_Identifiers 1 with rsID")
+print(head(BCor_Identifiers))
 
 ### Convert back to bcor format
 

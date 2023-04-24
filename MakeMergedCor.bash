@@ -23,8 +23,10 @@ while getopts :-: OPT; do
 	scriptspath )   needs_arg; scriptspath="$OPTARG" ;;
 	rpath )         needs_arg; rpath="$OPTARG" ;;
 	bcors )         needs_arg; bcors="$OPTARG" ;;
+	weights )       needs_arg; weights="$OPTARG" ;;	
 	output )        needs_arg; output="$OPTARG" ;;
-	na2zero )        needs_arg; na2zero="$OPTARG" ;;	
+	na2zero )       needs_arg; na2zero="$OPTARG" ;;
+	b37 )           needs_arg; b37="$OPTARG" ;;		
 	??* )           die "Illegal option --$OPT" ;;  # bad long option
 	? )             exit 2 ;;  # bad short option (error reported via getopts)
     esac
@@ -36,13 +38,13 @@ shift $((OPTIND-1)) # remove parsed options and args from $@ list
 # HT: Lionel
 # https://stackoverflow.com/a/13864829/2518990
 
-if [ -z ${rpath+x} ] && [ -z ${bcors+x} ] && [ -z ${output+x} ]
+if [ -z ${rpath+x} ] && [ -z ${bcors+x} ] && [ -z ${output+x} ] && [ -z ${weights+x} ]
 then
-    echo -e "\nERROR: Must provide all of --rpath, --bcors, and --output"
+    echo -e "\nERROR: Must provide all of --rpath, --bcors, --weights, and --output"
     echo "
-All flags possible and required for the pipeline are listed below.
+    All flags possible and required for the pipeline are listed below.
 
-Note the '--' flags and the necessity for arguments to be attached to flags with '='
+    Note the '--' flags and the necessity for arguments to be attached to flags with '='
 
     --rpath
         - MANDATORY
@@ -51,6 +53,10 @@ Note the '--' flags and the necessity for arguments to be attached to flags with
     --bcors
         - MANDATORY
         - List of full paths to bcors, in a quoted, space-delimited line
+    --weights
+        - MANDATORY
+        - List of cohort weights, in a quoted, space-delimited line
+        - If using sample Ns as weights, Ns for case-control cohorts should be NCase + NControl 
     --output
 	- MANDATORY
         - Prefix of output file name
@@ -62,13 +68,28 @@ Note the '--' flags and the necessity for arguments to be attached to flags with
     --na2zero
         - OPTIONAL
         - TRUE/FALSE
-        - If TRUE (default), sets any pairwise LD estimates with a value of NA in the final output to be 0
-	- If FALSE, leaves them as NA
+        - If TRUE, sets any pairwise LD estimates with a value of NA in the final output to be 0
+	- If FALSE (default), leaves them as NA
 	- Set this to FALSE if additional bcors need to added to the meta-analysis that are not in current run
 	- Set this to TRUE if all bcors are analysed in one run (or if it is the final run of the meta-analysis)   
+    --b37
+        - MANDATORY iff na2zero is TRUE
+	- Whitespace delimited file containing columns 'CHR SNP BP' for hg37 positions of variants in the bcor
+        - Other columns are allowed, will be ignored 
+        - Columns names must be CHR SNP BP
 "
     exit
 fi
+
+if [ $na2zero == "TRUE" ] || [ $na2zero == "T" ]
+then
+    if [ -z ${b37+x} ]
+    then
+	echo -e "\nERROR: Must provide --b37 if --na2zero is TRUE"
+	exit
+    fi
+fi
+
 
 if [ -z ${scriptspath+x} ]
 then
@@ -159,5 +180,5 @@ fi
 
 if [ $na2zero == "TRUE" ] || [ $na2zero == "T" ]
 then
-    $rpath/Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor
+    $rpath/Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor $b37
 fi
