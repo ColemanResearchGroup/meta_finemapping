@@ -3,8 +3,16 @@
 ### [Lower diagonal names of 1st .bcor] \
 ### [2nd .bcor] \
 ### [Lower diagonal names of 2nd .bcor] \
+### [Weight for 1st .bcor] \
+### [Weight for 2nd .bcor] \
 ### [Lower diagonal names of bcors combined] \
-### [outname]
+### [outname] \
+### [outname for weight of output .bcor] 
+
+### Install data.table and dplyr if needed
+
+# install.packages("data.table")
+# install.packages("dplyr")
 
 ### Load libraries
 
@@ -456,7 +464,7 @@ Second_Cors_Float_DF$cor <- Second_Cors_Float
 
 ## Get row names for correlations - don't add correlations yet
 
-First_And_Second_Cors_Float_DF <- fread(args[5], data.table=F, head=F)
+First_And_Second_Cors_Float_DF <- fread(args[7], data.table=F, head=F)
 names(First_And_Second_Cors_Float_DF) <- c("SNP1", "SNP2")
 
 ### Merge cor_float DF - values present only in Second... are NA for now, all cors are from Cors_Float_DF
@@ -530,13 +538,22 @@ Joined_Cors_Float_DF <- left_join(Joined_Cors_Float_DF, Second_Cors_Float_DF)
 
 ## Meta to single cor
 
+Weight1 <- as.numeric(args[5])
+Weight2 <- as.numeric(args[6])
+
+OutputWeight <- Weight1 + Weight2
+
 Joined_Cors_Float_DF$meta_cor <- ifelse(is.na(Joined_Cors_Float_DF$cor) & is.na(Joined_Cors_Float_DF$Second_cor), NA, 
 			         ifelse(is.na(Joined_Cors_Float_DF$Second_cor), Joined_Cors_Float_DF$cor,
 				 ifelse(is.na(Joined_Cors_Float_DF$cor), Joined_Cors_Float_DF$Second_cor,
-				 ((Joined_Cors_Float_DF$cor * NSamples) + (Joined_Cors_Float_DF$Second_cor * Second_NSamples)) / (NSamples + Second_NSamples))))
+				 ((Joined_Cors_Float_DF$cor * Weight1) + (Joined_Cors_Float_DF$Second_cor * Weight2)) / OutputWeight)))
 
 print("Meta cor")
 print(head(Joined_Cors_Float_DF))
+
+# Write output weight to file
+
+write.table(OutputWeight, args[9], col.names=F, row.names=F, quote=F)
 
 # Reformat to rename meta_cor to cor
 
@@ -561,7 +578,7 @@ names(Joined_BCor_Identifiers)[5] <- "allele2"
 
 ## Output table
 
-write.table(Joined_BCor_Identifiers, file=paste(args[6],".z",sep=""), col.names=T, row.names=F, quote=F)
+write.table(Joined_BCor_Identifiers, file=paste(args[8],".z",sep=""), col.names=T, row.names=F, quote=F)
 
 print("Joined_BCor_Identifiers")
 print(dim(Joined_BCor_Identifiers))
@@ -600,7 +617,7 @@ print("Joined_SBCOR_file")
 print(Joined_SBCOR_file)
 
 ## Initiate output
-to.write <- file(args[6], "wb")
+to.write <- file(args[8], "wb")
 
 # Write magic number - always the same, so can use the first bcor one
 writeBin(charToRaw(MagicNum), to.write, size = 1, endian="little", useBytes=TRUE)
