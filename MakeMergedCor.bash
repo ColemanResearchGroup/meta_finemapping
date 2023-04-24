@@ -96,19 +96,38 @@ then
     scriptspath=.
 fi
 
-## Put bcors in an array
+## Put bcors and weights in arrays
 
 bcorarray=($bcors)
 
-## Get number of bcors
+weightsarray=($weights)
+
+## Get number of bcors and weights
 
 lenbcorarray=${#bcorarray[@]}
 
-## Split bcors to individual arguments
+lenweightsarray=${#weightsarray[@]}
+
+## Die if lengths differ
+
+if [ $lenbcorarray -lt $lenweightsarray ]
+then
+    echo "Fewer bcors than weights"
+    exit
+fi
+
+if [ $lenbcorarray -gt $lenweightsarray ]
+then
+    echo "More bcors than weights"
+    exit
+fi
+
+## Split bcors and weights to individual arguments
 
 for n in $(seq 1 $lenbcorarray)
 do
-  declare "bcor$n"="${bcorarray[$n-1]}"
+    declare "bcor$n"="${bcorarray[$n-1]}"
+    declare "weight$n"="${weightsarray[$n-1]}"
 done
 
 ## Report number of bcors is correct
@@ -138,7 +157,6 @@ done
 
 cat $bcor1.snps $bcor2.snps | sort -k2,2g > $output.snps
 
-
 ## Generate lower diags
 ## MODIFICATION 2023-04-20: Change from matching rsIDs to matching CHR_POS
 
@@ -149,8 +167,11 @@ $rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
 	       $bcor1.lower.diag.names \
 	       $bcor2.bcor \
 	       $bcor2.lower.diag.names \
+	       $weight1 \
+	       $weight2 \
 	       $output.lower.diag.names \
-	       $output.bcor
+	       $output.bcor \
+	       $output.weight
 
 if [ $lenbcorarray -gt 2 ]
 then
@@ -165,15 +186,34 @@ then
 
 	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $output.snps | uniq) $output.lower.diag.names
 
-	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' temp.snps | uniq) temp.lower.diag.names	
+	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' temp.snps | uniq) temp.lower.diag.names
+
+	## Obtain bcor weight
+
+        for i in ${!bcorarray[@]}
+	do
+	    if [[ ${bcorarray[$i]} = ${bcorprefix} ]]
+	    then
+		weightindex=${i}
+	    fi
+	done
+
+	bcorweight=${weightsarray[$weightindex]}
+	
+	## Obtain previous output weight
+
+	outputweight=$(cat $output.weight)
 	
 	$rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
 		   $output.bcor \
 		   $output.lower.diag.names \
 		   $bcorprefix.bcor \
 		   $bcorprefix.lower.diag.names \
+		   $outputweight \
+		   $bcorweight \
 		   temp.lower.diag.names \
-		   $output.bcor
+		   $output.bcor \
+		   $output.weight
     done
     
 fi
