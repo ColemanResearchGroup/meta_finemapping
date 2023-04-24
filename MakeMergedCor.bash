@@ -161,4 +161,3 @@ if [ $na2zero == "TRUE" ] || [ $na2zero == "T" ]
 then
     $rpath/Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor
 fi
-.
