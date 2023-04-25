@@ -1,7 +1,8 @@
 ### Run as Rscript RepackBCOR.R \
 ### [bcor header] \
 ### [bcor identifiers] \
-### [bcor correlations]
+### [bcor correlations] \
+### [outname.bcor ]
 
 ### Get command line args
 
@@ -38,21 +39,21 @@ print(MagicNum)
 
 # Get size (SBCOR_file) of the BCOR file in bytes
 
-SBCOR_file <- as.numeric(BCor_Header[2,2])
+SBCOR_file <- as.integer(BCor_Header[2,2])
 
 print("SBCOR_file")
 print(SBCOR_file)
 
 # Get number of samples (NSamples) used to compute SNP correlations
 
-NSamples <- as.numeric(BCor_Header[3,2])
+NSamples <- as.integer(BCor_Header[3,2])
 
 print("NSamples 1")
 print(NSamples)
 
 # Get number of SNPs (NSNPs) for which correlations are available
 
-NSNPs <- as.numeric(BCor_Header[4,2])
+NSNPs <- as.integer(BCor_Header[4,2])
 
 print("NSNPs 1")
 print(NSNPs)
@@ -63,14 +64,14 @@ print(NSNPs)
 #     Clevel = 2 indicates 8 bytes
 #     Clevel = 3 indicates 1 bytes
 
-Clevel <- as.numeric(BCor_Header[5,2])
+Clevel <- as.integer(BCor_Header[5,2])
 
 print("Clevel 1")
 print(Clevel)
 
 # Get start position of the SNP correlations (SNPStart)
 
-SNPStart <- as.numeric(BCor_Header[6,2])
+SNPStart <- as.integer(BCor_Header[6,2])
 
 print("SNPStart 1")
 print(SNPStart)
@@ -85,7 +86,7 @@ BCor_Identifiers <- fread(args[2], data.table=F, head=F)
 
 names(BCor_Identifiers) <- c("rsid", "position", "chromosome", "allele1", "allele2", "LBlock", "Zline", "Lrsid", "Lchr", "La1", "La2") 
 
-BCor_Identifiers$chromosome <- as.character(as.numeric(grep(pattern = "chr", x = BCor_Identifiers$chromosome, replacement = "")))
+BCor_Identifiers$chromosome <- as.character(as.numeric(sub(pattern = "chr", x = BCor_Identifiers$chromosome, replacement = "")))
 
 print("BCor_Identifiers 1")
 print(head(BCor_Identifiers))
@@ -101,6 +102,7 @@ if(Clevel == 3){
     ##  Store correlations in vector
 
     Cors <- fread(args[3], data.table=F, head=F)
+    Cors <- as.integer(Cors$V1)
 
     print("Cors 1")
     print(head(Cors))
@@ -109,12 +111,14 @@ if(Clevel == 3){
     ## Set missing code to NA - this includes the missing code specified in http://www.christianbenner.com/bcor_v1.1.html
     ## Certain chunks seem to generate a unusually large number of -0.25s that don't correlate with PLINK - this may be a side effect of the abs() set below. Set the values that without abs() -> -1.75 to NA
     
-    Cors[Cors == 208 ] <- NA
-    Cors[Cors == -48 ] <- NA
+    Cors2Float <- Cors
+
+    Cors2Float[Cors2Float == 208 ] <- NA
+    Cors2Float[Cors2Float == -48 ] <- NA
 
     ## Convert to float format
 
-    Cors_Float <- 2 ^ (2 - 8) * abs(Cors) - 1
+    Cors_Float <- 2 ^ (2 - 8) * abs(Cors2Float) - 1
 }
 
 if(Clevel == 2){
@@ -122,20 +126,23 @@ if(Clevel == 2){
     ##  Store correlations in vector
 
     Cors <- fread(args[3], data.table=F, head=F)
-
+    Cors <- as.integer(Cors$V1)
+    
     print("Cors 1")
     print(head(Cors))
     print(length(Cors))
 
     ## Set missing code to NA - this includes the missing code specified in http://www.christianbenner.com/bcor_v1.1.html
     ## Certain chunks seem to generate a unusually large number of -0.25s that don't correlate with PLINK - this may be a side effect of the abs() set below. Set the values that without abs() -> -1.75 to NA
+
+    Cors2Float <- Cors
     
-    Cors[Cors == 14987979559889010688 ] <- NA
-    Cors[Cors == -3458764513820540928 ] <- NA
+    Cors2Float[Cors2Float == 14987979559889010688 ] <- NA
+    Cors2Float[Cors2Float == -3458764513820540928 ] <- NA
     
     ## Convert to float format
 
-    Cors_Float <- 2 ^ (2 - 64) * abs(Cors) - 1
+    Cors_Float <- 2 ^ (2 - 64) * abs(Cors2Float) - 1
 }
 
 if(Clevel == 1){
@@ -143,20 +150,23 @@ if(Clevel == 1){
     ##  Store correlations in vector
 
     Cors <- fread(args[3], data.table=F, head=F)
-
+    Cors <- as.integer(Cors$V1)
+    
     print("Cors 1")
     print(head(Cors))
     print(length(Cors))
 
     ## Set missing code to NA - this includes the missing code specified in http://www.christianbenner.com/bcor_v1.1.html
     ## Certain chunks seem to generate a unusually large number of -0.25s that don't correlate with PLINK - this may be a side effect of the abs() set below. Set the values that without abs() -> -1.75 to NA
+
+    Cors2Float <- Cors
     
-    Cors[Cors == 3489660928 ] <- NA
-    Cors[Cors == -805306368 ] <- NA
+    Cors2Float[Cors2Float == 3489660928 ] <- NA
+    Cors2Float[Cors2Float == -805306368 ] <- NA
     
     ## Convert to float format
 
-    Cors_Float <- 2 ^ (2 - 32) * abs(Cors) - 1
+    Cors_Float <- 2 ^ (2 - 32) * abs(Cors2Float) - 1
 }
 
 if(Clevel == 0){
@@ -164,7 +174,8 @@ if(Clevel == 0){
     ##  Store correlations in vector
 
     Cors <- fread(args[3], data.table=F, head=F)
-
+    Cors <- as.integer(Cors$V1)
+    
     print("Cors 1")
     print(head(Cors))
     print(length(Cors))
@@ -172,12 +183,14 @@ if(Clevel == 0){
     ## Set missing code to NA - this includes the missing code specified in http://www.christianbenner.com/bcor_v1.1.html
     ## Certain chunks seem to generate a unusually large number of -0.25s that don't correlate with PLINK - this may be a side effect of the abs() set below. Set the values that without abs() -> -1.75 to NA
 
-    Cors[Cors == 53248 ] <- NA
-    Cors[Cors == -12288 ] <- NA
+    Cors2Float <- Cors
+
+    Cors2Float[Cors2Float == 53248 ] <- NA
+    Cors2Float[Cors2Float == -12288 ] <- NA
     
     ## Convert to float format
 
-    Cors_Float <- 2 ^ (2 - 16) * abs(Cors) - 1
+    Cors_Float <- 2 ^ (2 - 16) * abs(Cors2Float) - 1
 }
 
 print("Cors Float 1")
@@ -186,7 +199,7 @@ print(head(Cors_Float))
 ### Convert back to bcor format
 
 ## Initiate output
-to.write <- file(args[1], "wb")
+to.write <- file(args[4], "wb")
 
 # Write magic number 
 writeBin(charToRaw(MagicNum), to.write, size = 1, endian="little", useBytes=TRUE)
@@ -214,7 +227,7 @@ print("NSNPs out")
 print(NSNPs)
 
 # Write compression level - always the same, so can use the first bcor one
-writeBin(Clevel, to.write, size = 1, endian="little")
+writeBin(as.integer(Clevel), to.write, size = 1, endian="little")
 
 print("Clevel out")
 print(Clevel)
@@ -246,12 +259,9 @@ for(i in 1:NSNPs){
     writeBin(charToRaw(BCor_Identifiers$allele2[i]), to.write, size = 1, endian="little", useBytes=TRUE)
 }
 
-## Write correlations out - need to convert from float, and reset NAs -> 208
+## Write correlations out
 
 if(Clevel == 3){
-
-    Cors <- ifelse(is.na(Cors_Float_DF$cor), NA, as.integer((Cors_Float_DF$cor + 1) / (2 ^ (2 - 8))))
-    Cors[is.na(Cors)] <- as.integer(208)
 
     writeBin(Cors, to.write, size = 1, endian="little")
 
@@ -259,26 +269,17 @@ if(Clevel == 3){
 
 if(Clevel == 2){
 
-    Cors <- ifelse(is.na(Cors_Float_DF$cor), NA, as.integer((Cors_Float_DF$cor + 1) / (2 ^ (2 - 64))))
-    Cors[is.na(Cors)] <- as.integer(14987979559889010688)
-
     writeBin(Cors, to.write, size = 8, endian="little")
 
 }
 
 if(Clevel == 1){
 
-    Cors <- ifelse(is.na(Cors_Float_DF$cor), NA, as.integer((Cors_Float_DF$cor + 1) / (2 ^ (2 - 32))))
-    Cors[is.na(Cors)] <- as.integer(3489660928)
-
     writeBin(Cors, to.write, size = 4, endian="little")
 
 }
 
 if(Clevel == 0){
-
-    Cors <- ifelse(is.na(Cors_Float_DF$cor), NA, as.integer((Cors_Float_DF$cor + 1) / (2 ^ (2 - 16))))
-    Cors[is.na(Cors)] <- as.integer(53248)
 
     writeBin(Cors, to.write, size = 2, endian="little")
 
