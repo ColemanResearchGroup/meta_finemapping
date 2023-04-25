@@ -609,9 +609,23 @@ Joined_SNPStart <- as.integer(7 + 8 + 4 + 4 + 1 + 8 + sum(Joined_LBlock) + (4*Jo
 print("Joined_SNPStart")
 print(Joined_SNPStart)
 
-# Write file size - this is Joined_SNPStart + the number of cors
+# Write file size - this is Joined_SNPStart + the number of cors * bytes per cor
 
-Joined_SBCOR_file <- as.integer(Joined_SNPStart + dim(Joined_Cors_Float_DF)[1])
+if(Clevel == 3){
+    Joined_SBCOR_file <- as.integer(Joined_SNPStart + (1*dim(Joined_Cors_Float_DF)[1]))
+}
+
+if(Clevel == 2){
+    Joined_SBCOR_file <- as.integer(Joined_SNPStart + (8*dim(Joined_Cors_Float_DF)[1]))
+}
+
+if(Clevel == 1){
+    Joined_SBCOR_file <- as.integer(Joined_SNPStart + (4*dim(Joined_Cors_Float_DF)[1]))
+}
+
+if(Clevel == 0){
+    Joined_SBCOR_file <- as.integer(Joined_SNPStart + (2*dim(Joined_Cors_Float_DF)[1]))
+}
 
 print("Joined_SBCOR_file")
 print(Joined_SBCOR_file)

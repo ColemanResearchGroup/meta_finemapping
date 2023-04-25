@@ -198,6 +198,38 @@ print(head(Cors_Float))
 
 ### Convert back to bcor format
 
+# Write SNP start point - this is the total bytes before the correlations
+
+LBlock <- NA
+
+for(i in 1:NSNPs){
+    LBlock[i] <-as.integer(20 +
+                           nchar(BCor_Identifiers$rsid[i]) +
+			   nchar(BCor_Identifiers$chromosome[i]) +
+			   nchar(BCor_Identifiers$allele1[i]) +
+			   nchar(BCor_Identifiers$allele2[i]))
+}
+
+SNPStart <- as.integer(7 + 8 + 4 + 4 + 1 + 8 + sum(LBlock) + (4*NSNPs))
+
+# Write file size - this is SNPStart + the number of cors * bytes per cor
+
+if(Clevel == 3){
+    SBCOR_file <- as.integer(SNPStart + (1*length(Cors)))
+}
+
+if(Clevel == 2){
+    SBCOR_file <- as.integer(SNPStart + (8*length(Cors)))
+}
+
+if(Clevel == 1){
+    SBCOR_file <- as.integer(SNPStart + (4*length(Cors)))
+}
+
+if(Clevel == 0){
+    SBCOR_file <- as.integer(SNPStart + (2*length(Cors)))
+}
+
 ## Initiate output
 to.write <- file(args[4], "wb")
 
