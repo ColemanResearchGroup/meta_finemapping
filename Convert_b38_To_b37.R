@@ -10,9 +10,9 @@ args <- commandArgs(trailingOnly=TRUE)
 
 print(args)
 
-### Get fread and dplyr
+### Get data.table and dplyr
 
-library(fread)
+library(data.table)
 library(dplyr)
 
 ### Read in .bcor
@@ -187,7 +187,7 @@ b37 <- fread(args[3], data.table=F)
 ## Rename b37 for simplicity
 
 names(b37) <- paste(names(b37), "_b37", sep="") 
-names(b37)[names(b37) == "SNP"] <- "SNP"
+names(b37)[names(b37) == "SNP_b37"] <- "SNP"
 
 ## Merge by SNP
 
@@ -247,6 +247,10 @@ if(sum(is.na(b38_b37$Allele_Concordance)) > 0){
 ## Reduce to necessary information
 
 b38_b37 <- b38_b37[,c("CHR", "BP", "A1", "A2", "BP_b37")]
+
+## Convert chromosome to character
+
+b38_b37$CHR <- as.character(b38_b37$CHR)
 
 ## Merge with BCor_Identifiers
 
@@ -313,7 +317,7 @@ print(head(BCor_Identifiers))
 
 ### Convert back to bcor format
 
-print("Outputting converted .bcor to ", args[4])
+print(paste("Outputting converted .bcor to ", args[4], sep=""))
 
 ## Initiate output
 to.write <- file(args[4], "wb")
