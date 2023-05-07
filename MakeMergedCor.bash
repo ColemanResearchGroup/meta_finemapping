@@ -180,13 +180,13 @@ then
 	
 	## Combine snps
 	
-	cat $bcorprefix.snps $output.snps | sort -k2,2g > temp.snps
+	cat $bcorprefix.snps $output.snps | sort -k2,2g > $output.temp.snps
 			
 	## Generate lower diags
 
 	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $output.snps | uniq) $output.lower.diag.names
 
-	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' temp.snps | uniq) temp.lower.diag.names
+	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $output.temp.snps | uniq) $output.temp.lower.diag.names
 
 	## Obtain bcor weight
 
@@ -211,7 +211,7 @@ then
 		   $bcorprefix.lower.diag.names \
 		   $outputweight \
 		   $bcorweight \
-		   temp.lower.diag.names \
+		   $output.temp.lower.diag.names \
 		   $output.bcor \
 		   $output.weight
     done

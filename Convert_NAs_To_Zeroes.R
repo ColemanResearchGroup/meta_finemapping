@@ -195,7 +195,7 @@ BCor_Identifiers_New <- left_join(BCor_Identifiers, HG37_Positions)
 print("Missing rsIDs in BCor_Identifiers")
 print(sum(is.na(BCor_Identifiers_New$SNP)))
 
-BCor_Identifiers_New$rsID <- ifelse(!is.na(BCor_Identifiers_New$SNP), BCor_Identifiers_New$SNP, BCor_Identifiers_New$rsID)
+BCor_Identifiers_New$rsid <- ifelse(!is.na(BCor_Identifiers_New$SNP), BCor_Identifiers_New$SNP, BCor_Identifiers_New$rsid)
 
 BCor_Identifiers <- BCor_Identifiers_New[,c("LBlock", "Zline", "Lrsid", "rsid", "position", "Lchr", "chromosome", "La1", "allele1", "La2", "allele2")]
 
@@ -203,6 +203,53 @@ print("BCor_Identifiers 1 with rsID")
 print(head(BCor_Identifiers))
 
 ### Convert back to bcor format
+
+### Convert new data back to bcor format
+
+# Write number of SNPs - this is the length of BCor_Identifiers
+
+NSNPs <- dim(BCor_Identifiers)[1]
+
+print("NSNPs")
+print(NSNPs)
+
+# Write SNP start point - this is the total bytes before the correlations
+
+LBlock <- NA
+
+for(i in 1:NSNPs){
+    LBlock[i] <-as.integer(20 +
+              nchar(BCor_Identifiers$rsid[i]) +
+              nchar(BCor_Identifiers$chromosome[i]) +
+              nchar(BCor_Identifiers$allele1[i]) +
+              nchar(BCor_Identifiers$allele2[i]))
+}
+
+SNPStart <- as.integer(7 + 8 + 4 + 4 + 1 + 8 + sum(LBlock) + (4*NSNPs))
+
+print("SNPStart")
+print(SNPStart)
+
+# Write file size - this is Joined_SNPStart + the number of cors * bytes per cor
+
+if(Clevel == 3){
+    SBCOR_file <- as.integer(SNPStart + (1*length(Cors_Float)))
+}
+
+if(Clevel == 2){
+    SBCOR_file <- as.integer(SNPStart + (8*length(Cors_Float)))
+}
+
+if(Clevel == 1){
+    SBCOR_file <- as.integer(SNPStart + (4*length(Cors_Float)))
+}
+
+if(Clevel == 0){
+    SBCOR_file <- as.integer(SNPStart + (2*length(Cors_Float)))
+}
+
+print("SBCOR_file")
+print(SBCOR_file)
 
 ## Initiate output
 to.write <- file(args[1], "wb")
@@ -271,8 +318,6 @@ for(i in 1:NSNPs){
 if(Clevel == 3){
 
     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 8))), as.integer((Cors_Float + 1) / (2 ^ (2 - 8))))
-    #Cors[Cors == 128] <- as.integer(-128)
-
     writeBin(Cors, to.write, size = 1, endian="little")
 
 }
@@ -280,8 +325,6 @@ if(Clevel == 3){
 if(Clevel == 2){
 
     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 64))), as.integer((Cors_Float + 1) / (2 ^ (2 - 64))))
-    #Cors[Cors == 9223372036854775808] <- as.integer(-9223372036854775808)
-
     writeBin(Cors, to.write, size = 8, endian="little")
 
 }
@@ -289,8 +332,6 @@ if(Clevel == 2){
 if(Clevel == 1){
 
     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 32))), as.integer((Cors_Float + 1) / (2 ^ (2 - 32))))
-    #Cors[Cors == 2147483648] <- as.integer(-2147483648)
-
     writeBin(Cors, to.write, size = 4, endian="little")
 
 }
@@ -298,8 +339,6 @@ if(Clevel == 1){
 if(Clevel == 0){
 
     Cors <- ifelse(is.na(Cors_Float), as.integer(1 / (2 ^ (2 - 16))), as.integer((Cors_Float + 1) / (2 ^ (2 - 16))))
-    #Cors[Cors == 32768] <- as.integer(-32768)
-
     writeBin(Cors, to.write, size = 2, endian="little")
 
 }

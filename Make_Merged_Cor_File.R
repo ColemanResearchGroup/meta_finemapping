@@ -51,6 +51,9 @@ NSamples <- readBin(to.read, size = 4, what=integer(), endian="little")
 print("NSamples 1")
 print(NSamples)
 
+print("Weight 1")
+print(args[5])
+
 # Get number of SNPs (NSNPs) for which correlations are available
 
 NSNPs <- readBin(to.read, size = 4, what=integer(), endian="little")
@@ -243,6 +246,9 @@ Second_NSamples <- readBin(to.read.2, size = 4, what=integer(), endian="little")
 
 print("NSamples 2")
 print(Second_NSamples)
+
+print("Weight 2")
+print(args[6])
 
 # Get number of SNPs (NSNPs) for which correlations are available
 
@@ -650,6 +656,9 @@ writeBin(as.integer(NSamples + Second_NSamples), to.write, size = 4, endian="lit
 
 print("NSamples out")
 print(as.integer(NSamples + Second_NSamples))
+
+print("Weight out")
+print(OutputWeight)
 
 # Write number of SNPs - this is Joined_NSNPs
 
