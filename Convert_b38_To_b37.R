@@ -302,6 +302,7 @@ BCor_Identifiers_b38_b37$Allele_Concordance <- ifelse(is.na(BCor_Identifiers_b38
                                                       )
 
 if(sum(is.na(b38_b37$Allele_Concordance)) > 0){
+    ## TODO - Line to report error variant
     stop("Alleles don't agree between BCor and reference!")
 }
 
