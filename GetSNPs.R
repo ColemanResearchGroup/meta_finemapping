@@ -1,4 +1,4 @@
-### Run as Rscript GetSNPs.R [1st .bcor] 
+### Run as Rscript GetSNPs.R [1st .bcor] [Hg37 file] [Output.snps]
 
 ### Load libraries
 
@@ -93,4 +93,65 @@ for(i in 1:NSNPs){
     }
 }
 
-write.table(BCor_Identifiers, file=args[2], col.names=F, row.names=F, quote=F)
+### Read in build 37 file
+
+Hg37 <- fread(args[2], data.table=F)
+
+## Relabel columns for merge with BCor_Identifiers
+
+names(Hg37)[names(Hg37) == "CHR"] <- "chromosome"
+names(Hg37)[names(Hg37) == "BP"] <- "position"
+
+## Chromosome is character
+
+Hg37$chromosome <- as.character(Hg37$chromosome)
+
+
+### Merge BCor_Identifiers with Hg37 by chromosome and position
+
+BCor_Identifiers_Hg37 <- left_join(BCor_Identifiers, Hg37)
+
+
+### Check all entries in BCor_Identifiers_Hg37 have a SNP name
+
+if(sum(is.na(BCor_Identifiers_Hg37$SNP)) > 0){
+
+    stop("Entries in BCor not present in variant list!")
+
+}
+
+
+### Check all alleles are consistent
+
+BCor_Identifiers_Hg37$Check <- with(BCor_Identifiers_Hg37, ifelse(is.na(allele1), "MissingFirst",
+                                                           ifelse(is.na(A1), "MissingSecond",
+                                                           ifelse(allele1 == A1 & allele2 == A2, "Match",
+                                                           ifelse(allele1 == A2 & allele2 == A1, "A1A2Switch",
+                                                           ifelse(((allele1 == "A" & A1 == "T") |
+                                                                   (allele1 == "C" & A1 == "G") |
+                                                                   (allele1 == "G" & A1 == "C") |
+                                                                   (allele1 == "T" & A1 == "A")) &
+                                                                  ((allele2 == "A" & A2 == "T") |
+                                                                   (allele2 == "C" & A2 == "G") |
+                                                                   (allele2 == "G" & A2 == "C") |
+                                                                   (allele2 == "T" & A2 == "A")), "Flip",
+                                                           ifelse(((allele1 == "A" & A2 == "T") |
+                                                                   (allele1 == "C" & A2 == "G") |
+                                                                   (allele1 == "G" & A2 == "C") |
+                                                                   (allele1 == "T" & A2 == "A")) &
+                                                                  ((allele2 == "A" & A1 == "T") |
+                                                                   (allele2 == "C" & A1 == "G") |
+                                                                   (allele2 == "G" & A1 == "C") |
+                                                                   (allele2 == "T" & A1 == "A")), "FlipSwitch", "Other")))))))
+
+## If alleles are inconsistent, set chromosome to 0 (if 1-9) or 00 (if 10-22)
+
+BCor_Identifiers_Hg37$chromosome <- ifelse(is.na(BCor_Identifiers_Hg37$Check) | BCor_Identifiers_Hg37$Check == "Other" | BCor_Identifiers_Hg37$Check == "MissingSecond",
+				           ifelse(as.numeric(BCor_Identifiers_Hg37$chromosome) < 10,
+					          "0",
+						  "00"),
+				           BCor_Identifiers_Hg37$chromosome)
+
+BCor_Identifiers <- BCor_Identifiers_Hg37[,names(BCor_Identifiers)]
+
+write.table(BCor_Identifiers, file=args[3], col.names=F, row.names=F, quote=F)

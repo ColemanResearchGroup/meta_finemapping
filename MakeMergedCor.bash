@@ -38,9 +38,9 @@ shift $((OPTIND-1)) # remove parsed options and args from $@ list
 # HT: Lionel
 # https://stackoverflow.com/a/13864829/2518990
 
-if [ -z ${rpath+x} ] && [ -z ${bcors+x} ] && [ -z ${output+x} ] && [ -z ${weights+x} ]
+if [ -z ${rpath+x} ] || [ -z ${bcors+x} ] || [ -z ${output+x} ] || [ -z ${weights+x} ] || [ -z ${b37+x} ]
 then
-    echo -e "\nERROR: Must provide all of --rpath, --bcors, --weights, and --output"
+    echo -e "\nERROR: Must provide all of --rpath, --bcors, --weights, --b37, and --output"
     echo "
     All flags possible and required for the pipeline are listed below.
 
@@ -73,23 +73,13 @@ then
 	- Set this to FALSE if additional bcors need to added to the meta-analysis that are not in current run
 	- Set this to TRUE if all bcors are analysed in one run (or if it is the final run of the meta-analysis)   
     --b37
-        - MANDATORY iff na2zero is TRUE
+        - MANDATORY
 	- Whitespace delimited file containing columns 'CHR SNP BP' for hg37 positions of variants in the bcor
         - Other columns are allowed, will be ignored 
         - Columns names must be CHR SNP BP
 "
     exit
 fi
-
-if [ $na2zero == "TRUE" ] || [ $na2zero == "T" ]
-then
-    if [ -z ${b37+x} ]
-    then
-	echo -e "\nERROR: Must provide --b37 if --na2zero is TRUE"
-	exit
-    fi
-fi
-
 
 if [ -z ${scriptspath+x} ]
 then
@@ -138,7 +128,7 @@ echo -e "\n$lenbcorarray bcors will be processed"
 
 for bcorprefix in ${bcorarray[@]}
 do
-    $rpath/Rscript $scriptspath/GetSNPs.R $bcorprefix.bcor $bcorprefix.snps
+    $rpath/Rscript $scriptspath/GetSNPs.R $bcorprefix.bcor $b37 $bcorprefix.snps
 done
 
 ## Generate lower diags
@@ -171,7 +161,8 @@ $rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
 	       $weight2 \
 	       $output.lower.diag.names \
 	       $output.bcor \
-	       $output.weight
+	       $output.weight \
+	       $b37
 
 if [ $lenbcorarray -gt 2 ]
 then
@@ -213,7 +204,8 @@ then
 		   $bcorweight \
 		   $output.temp.lower.diag.names \
 		   $output.bcor \
-		   $output.weight
+		   $output.weight \
+		   $b37
     done
     
 fi
