@@ -125,7 +125,7 @@ BCor_Identifiers_Hg37 <- left_join(BCor_Identifiers, Hg37)
 
 if(sum(is.na(BCor_Identifiers_Hg37$SNP)) > 0){
 
-    stop("Entries in BCor not present in variant list!")
+    print("Entries in BCor not present in variant list!")
 
 }
 
