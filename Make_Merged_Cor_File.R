@@ -161,6 +161,31 @@ BCor_Identifiers_Hg37$chromosome <- ifelse(is.na(BCor_Identifiers_Hg37$Check) | 
 						  "00"),
 				           BCor_Identifiers_Hg37$chromosome)
 
+## Some positions have multiple duplicates - need to replace the "0" with another non-chromosome value
+
+for(baseposition in BCor_Identifiers_Hg37$position[duplicated(BCor_Identifiers_Hg37$position)]){
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) < 10 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 10){
+	stop("Too many duplicates in one position")
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) > 9 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 91){
+        stop("Too many duplicates in one position")
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) < 10){
+        Chromosome_Replacement <- seq(from=1, to=9, length.out = dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "0", ])[1])
+	for(i in 1:length(Chromosome_Replacement)){
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == as.numeric(BCor_Identifiers_Hg37[1, "chromosome"]), 0, Chromosome_Replacement[i])
+	}
+        BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "0", "chromosome"] <- as.character(Chromosome_Replacement)
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) > 10){
+        Chromosome_Replacement <- as.character(seq(from=10, to=99, length.out = dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "00", ])[1]))
+	for(i in 1:length(Chromosome_Replacement)){
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == BCor_Identifiers_Hg37[1, "chromosome"], "00", Chromosome_Replacement[i])
+        }
+        BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "00", "chromosome"] <- Chromosome_Replacement
+    }
+}
+
 BCor_Identifiers <- BCor_Identifiers_Hg37[,names(BCor_Identifiers)]
 
 ### MODIFICATION 2023-04-20 – Move rsID to CHR_POS
@@ -401,6 +426,31 @@ Second_BCor_Identifiers_Hg37$chromosome <- ifelse(is.na(Second_BCor_Identifiers_
 					          "0",
 						  "00"),
 				           Second_BCor_Identifiers_Hg37$chromosome)
+
+## Some positions have multiple duplicates - need to replace the "0" with another non-chromosome value
+
+for(baseposition in Second_BCor_Identifiers_Hg37$position[duplicated(Second_BCor_Identifiers_Hg37$position)]){
+    if(as.numeric(Second_BCor_Identifiers_Hg37$chromosome[1]) < 10 & dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition, ])[1] > 10){
+	stop("Too many duplicates in one position")
+    }
+    if(as.numeric(Second_BCor_Identifiers_Hg37$chromosome[1]) > 9 & dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition, ])[1] > 91){
+        stop("Too many duplicates in one position")
+    }
+    if(as.numeric(Second_BCor_Identifiers_Hg37$chromosome[1]) < 10){
+        Chromosome_Replacement <- seq(from=1, to=9, length.out = dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition & Second_BCor_Identifiers_Hg37$chromosome == "0", ])[1])
+	for(i in 1:length(Chromosome_Replacement)){
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == as.numeric(Second_BCor_Identifiers_Hg37[1, "chromosome"]), 0, Chromosome_Replacement[i])
+	}
+        Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition & Second_BCor_Identifiers_Hg37$chromosome == "0", "chromosome"] <- as.character(Chromosome_Replacement)
+    }
+    if(as.numeric(Second_BCor_Identifiers_Hg37$chromosome[1]) > 10){
+        Chromosome_Replacement <- as.character(seq(from=10, to=99, length.out = dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition & Second_BCor_Identifiers_Hg37$chromosome == "00", ])[1]))
+	for(i in 1:length(Chromosome_Replacement)){
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == Second_BCor_Identifiers_Hg37[1, "chromosome"], "00", Chromosome_Replacement[i])
+        }
+        Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition & Second_BCor_Identifiers_Hg37$chromosome == "00", "chromosome"] <- Chromosome_Replacement
+    }
+}
 
 Second_BCor_Identifiers <- Second_BCor_Identifiers_Hg37[,names(Second_BCor_Identifiers)]
 
