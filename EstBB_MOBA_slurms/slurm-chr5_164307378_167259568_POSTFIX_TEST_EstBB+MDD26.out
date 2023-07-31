@@ -1,0 +1,181 @@
+
+2 bcors will be processed
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:data.table’:
+
+    between, first, last
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+[1] "/scratch/prj/sgdp_coleman/vincent/bcor_files_by_cohort/Hg37/summaryLD_EstBB/EstBB_chr5_164307378_167259568.bcor"
+[2] "/users/k2260831/variant_files/Variant_file_Hg37_Filtered"                                                       
+[3] "/scratch/prj/sgdp_coleman/vincent/bcor_files_by_cohort/Hg37/summaryLD_EstBB/EstBB_chr5_164307378_167259568.snps"
+[1] "MagicNum 1"
+[1] "bcor1.1"
+[1] "SBCOR_file 1"
+[1] 59858471
+[1] "NSamples 1"
+[1] 131831
+[1] "NSNPs 1"
+[1] 7719
+[1] "Clevel 1"
+[1] 0
+[1] "SNPStart 1"
+[1] 283229
+[1] "BCor_Identifiers 1"
+         rsid  position chromosome allele1 allele2 LBlock Zline Lrsid Lchr La1
+1 rs149766424 164307383          5       A       G     34     0    11    1   1
+2 rs114961386 164307484          5       T       C     34     1    11    1   1
+3   rs2962862 164307856          5       A       G     32     2     9    1   1
+4   rs3923448 164308225          5       T       C     32     3     9    1   1
+5  rs12188810 164308642          5       G       A     33     4    10    1   1
+6  rs77179617 164308905          5       C       T     33     5    10    1   1
+  La2
+1   1
+2   1
+3   1
+4   1
+5   1
+6   1
+Joining with `by = join_by(position, chromosome)`
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:data.table’:
+
+    between, first, last
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+[1] "/scratch/prj/sgdp_coleman/vincent/bcor_files_by_cohort/Hg37/summaryLD_MDD26/MDD26_chr5_164307378_167259568.bcor"
+[2] "/users/k2260831/variant_files/Variant_file_Hg37_Filtered"                                                       
+[3] "/scratch/prj/sgdp_coleman/vincent/bcor_files_by_cohort/Hg37/summaryLD_MDD26/MDD26_chr5_164307378_167259568.snps"
+[1] "MagicNum 1"
+[1] "bcor1.1"
+[1] "SBCOR_file 1"
+[1] 60619017
+[1] "NSamples 1"
+[1] 41349
+[1] "NSNPs 1"
+[1] 7768
+[1] "Clevel 1"
+[1] 0
+[1] "SNPStart 1"
+[1] 284961
+[1] "BCor_Identifiers 1"
+         rsid  position chromosome allele1 allele2 LBlock Zline Lrsid Lchr La1
+1 rs149766424 164307383          5       G       A     34     0    11    1   1
+2 rs114961386 164307484          5       C       T     34     1    11    1   1
+3   rs2962862 164307856          5       G       A     32     2     9    1   1
+4   rs3923448 164308225          5       T       C     32     3     9    1   1
+5  rs12188810 164308642          5       A       G     33     4    10    1   1
+6  rs77179617 164308905          5       T       C     33     5    10    1   1
+  La2
+1   1
+2   1
+3   1
+4   1
+5   1
+6   1
+Joining with `by = join_by(position, chromosome)`
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:data.table’:
+
+    between, first, last
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+ [1] "/scratch/prj/sgdp_coleman/vincent/bcor_files_by_cohort/Hg37/summaryLD_EstBB/EstBB_chr5_164307378_167259568.bcor"            
+ [2] "/scratch/prj/sgdp_coleman/vincent/bcor_files_by_cohort/Hg37/summaryLD_EstBB/EstBB_chr5_164307378_167259568.lower.diag.names"
+ [3] "/scratch/prj/sgdp_coleman/vincent/bcor_files_by_cohort/Hg37/summaryLD_MDD26/MDD26_chr5_164307378_167259568.bcor"            
+ [4] "/scratch/prj/sgdp_coleman/vincent/bcor_files_by_cohort/Hg37/summaryLD_MDD26/MDD26_chr5_164307378_167259568.lower.diag.names"
+ [5] "126774"                                                                                                                     
+ [6] "41349"                                                                                                                      
+ [7] "/scratch/prj/sgdp_coleman/vincent/merged_bcors_for_fine-mapping/MDD26_EstBB_chr5_164307378_167259568_TEST.lower.diag.names" 
+ [8] "/scratch/prj/sgdp_coleman/vincent/merged_bcors_for_fine-mapping/MDD26_EstBB_chr5_164307378_167259568_TEST.bcor"             
+ [9] "/scratch/prj/sgdp_coleman/vincent/merged_bcors_for_fine-mapping/MDD26_EstBB_chr5_164307378_167259568_TEST.weight"           
+[10] "/users/k2260831/variant_files/Variant_file_Hg37_Filtered"                                                                   
+[1] "MagicNum 1"
+[1] "bcor1.1"
+[1] "SBCOR_file 1"
+[1] 59858471
+[1] "NSamples 1"
+[1] 131831
+[1] "Weight 1"
+[1] "126774"
+[1] "NSNPs 1"
+[1] 7719
+[1] "Clevel 1"
+[1] 0
+[1] "SNPStart 1"
+[1] 283229
+Joining with `by = join_by(position, chromosome)`
+[1] "BCor_Identifiers 1"
+         rsid  position chromosome allele1 allele2 LBlock Zline Lrsid Lchr La1
+1 5_164307383 164307383          5       A       G     34     0    11    1   1
+2 5_164307484 164307484          5       T       C     34     1    11    1   1
+3 5_164307856 164307856          5       A       G     32     2     9    1   1
+4 5_164308225 164308225          5       T       C     32     3     9    1   1
+5 5_164308642 164308642          5       G       A     33     4    10    1   1
+6 5_164308905 164308905          5       C       T     33     5    10    1   1
+  La2
+1   1
+2   1
+3   1
+4   1
+5   1
+6   1
+[1] "Cors 1"
+[1] 16274 18459 14487 15983 16117 16128
+[1] 29787621
+[1] "Cors Float 1"
+[1] -0.006713867  0.126647949 -0.115783691 -0.024475098 -0.016296387
+[6] -0.015625000
+Error in `$<-.data.frame`(`*tmp*`, cor, value = c(-0.0067138671875, 0.12664794921875,  : 
+  replacement has 29787621 rows, data has 29779903
+Calls: $<- -> $<-.data.frame
+Execution halted
+[1] "/scratch/prj/sgdp_coleman/vincent/merged_bcors_for_fine-mapping/MDD26_EstBB_chr5_164307378_167259568_TEST.bcor"
+[2] "/users/k2260831/variant_files/Variant_file_Hg37_Filtered"                                                      
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:data.table’:
+
+    between, first, last
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Error in file(args[1], "rb") : cannot open the connection
+In addition: Warning message:
+In file(args[1], "rb") :
+  cannot open file '/scratch/prj/sgdp_coleman/vincent/merged_bcors_for_fine-mapping/MDD26_EstBB_chr5_164307378_167259568_TEST.bcor': No such file or directory
+Execution halted

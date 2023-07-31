@@ -30,7 +30,6 @@ Hg37 <- fread(args[2], data.table=F)
 
 ~ TODO - check that these are correct – you want ONLY the BP column to have the same name across the two data tables
 
-names(Hg37)[names(Hg37) == "CHR"] <- "chromosome"
 names(Hg37)[names(Hg37) == "SNP"] <- "HG37_SNP"
 names(Hg37)[names(Hg37) == "A1"] <- "HG37_A1"
 names(Hg37)[names(Hg37) == "A2"] <- "HG37_A2"
