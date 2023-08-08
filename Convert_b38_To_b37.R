@@ -215,8 +215,8 @@ if(sum(is.na(b38_b37$CHR_Concordance)) > 0){
 
 b38_b37$Allele_Concordance <- ifelse(is.na(b38_b37$A1), "MissingInb38",
                                   ifelse(is.na(b38_b37$A1_b37), "MissingInb37",
-                                      ifelse(b38_b37$A1 == b38_b37$A1_b37 && b38_b37$A2 == b38_b37$A2_b37, "Same",
-                                          ifelse(b38_b37$A1 == b38_b37$A2_b37 && b38_b37$A2 == b38_b37$A1_b37, "A1A2Swap", 
+                                      ifelse(b38_b37$A1 == b38_b37$A1_b37 & b38_b37$A2 == b38_b37$A2_b37, "Same",
+                                          ifelse(b38_b37$A1 == b38_b37$A2_b37 & b38_b37$A2 == b38_b37$A1_b37, "A1A2Swap", 
                                               ifelse( ( (b38_b37$A1 == "A" & b38_b37$A1_b37 == "T") |
 							       	                    (b38_b37$A1 == "C" & b38_b37$A1_b37 == "G") |
 								                        (b38_b37$A1 == "G" & b38_b37$A1_b37 == "C") |
@@ -274,11 +274,11 @@ BCor_Identifiers_b38_b37 <- left_join(BCor_Identifiers, b38_b37)
 
 ## Confirm allele concordance
 
-# Still shouldn't be any NAs, so break if there are
+# May be NAs – warn about this, but don't die
 
 BCor_Identifiers_b38_b37$Allele_Concordance <- ifelse(is.na(BCor_Identifiers_b38_b37$A1), "MissingInb38",
-                                                   ifelse(BCor_Identifiers_b38_b37$A1 == BCor_Identifiers_b38_b37$allele1 && BCor_Identifiers_b38_b37$A2 == BCor_Identifiers_b38_b37$allele2, "Same",
-                                                       ifelse(BCor_Identifiers_b38_b37$A1 == BCor_Identifiers_b38_b37$allele2 && BCor_Identifiers_b38_b37$A2 == BCor_Identifiers_b38_b37$allele1, "A1A2Swap", 
+                                                   ifelse(BCor_Identifiers_b38_b37$A1 == BCor_Identifiers_b38_b37$allele1 & BCor_Identifiers_b38_b37$A2 == BCor_Identifiers_b38_b37$allele2, "Same",
+                                                       ifelse(BCor_Identifiers_b38_b37$A1 == BCor_Identifiers_b38_b37$allele2 & BCor_Identifiers_b38_b37$A2 == BCor_Identifiers_b38_b37$allele1, "A1A2Swap", 
                                                            ifelse( ( (BCor_Identifiers_b38_b37$A1 == "A" & BCor_Identifiers_b38_b37$allele1 == "T") |
                                                                      (BCor_Identifiers_b38_b37$A1 == "C" & BCor_Identifiers_b38_b37$allele1 == "G") |
                                                                      (BCor_Identifiers_b38_b37$A1 == "G" & BCor_Identifiers_b38_b37$allele1 == "C") |
@@ -302,7 +302,8 @@ BCor_Identifiers_b38_b37$Allele_Concordance <- ifelse(is.na(BCor_Identifiers_b38
                                                       )
 
 if(sum(is.na(BCor_Identifiers_b38_b37$Allele_Concordance)) > 0){
-    stop("Alleles don't agree between BCor and reference!")
+    print("Alleles don't agree between BCor and reference!")
+    print(table(BCor_Identifiers_b38_b37$Allele_Concordance, useNA="a"))
 }
 
 ## Replace position with BP_b37
@@ -381,11 +382,12 @@ for(i in 1:NSNPs){
 }
 
 
-## Write correlations out - need to convert from float
+## Write correlations out - need to convert from float, and reset NAs -> 208
 
 if(Clevel == 3){
 
-    Cors <- as.integer((Cors_Float + 1) / (2 ^ (2 - 8)))
+    Cors <- ifelse(is.na(Cors_Float), NA, as.integer((Cors_Float + 1) / (2 ^ (2 - 8))))
+    Cors[is.na(Cors)] <- as.integer(208)
 
     writeBin(Cors, to.write, size = 1, endian="little")
 
@@ -393,7 +395,8 @@ if(Clevel == 3){
 
 if(Clevel == 2){
 
-    Cors <- as.integer((Cors_Float + 1) / (2 ^ (2 - 64)))
+    Cors <- ifelse(is.na(Cors_Float), NA, as.integer((Cors_Float + 1) / (2 ^ (2 - 64))))
+    Cors[is.na(Cors)] <- as.integer(14987979559889010688)
 
     writeBin(Cors, to.write, size = 8, endian="little")
 
@@ -401,7 +404,8 @@ if(Clevel == 2){
 
 if(Clevel == 1){
 
-    Cors <- as.integer((Cors_Float + 1) / (2 ^ (2 - 32)))
+    Cors <- ifelse(is.na(Cors_Float), NA, as.integer((Cors_Float + 1) / (2 ^ (2 - 32))))
+    Cors[is.na(Cors)] <- as.integer(3489660928)
 
     writeBin(Cors, to.write, size = 4, endian="little")
 
@@ -409,7 +413,8 @@ if(Clevel == 1){
 
 if(Clevel == 0){
 
-    Cors <- as.integer((Cors_Float + 1) / (2 ^ (2 - 16)))
+    Cors <- ifelse(is.na(Cors_Float), NA, as.integer((Cors_Float + 1) / (2 ^ (2 - 16))))
+    Cors[is.na(Cors)] <- as.integer(53248)
 
     writeBin(Cors, to.write, size = 2, endian="little")
 

@@ -2,9 +2,9 @@
 
 ### Install packages - unhash if needed
 
-install.packages("arrow")
-install.packages("data.table")
-install.packages("dplyr")
+# install.packages("arrow")
+# install.packages("data.table")
+# install.packages("dplyr")
 
 ### Load libraries
 
@@ -28,7 +28,7 @@ Hg37 <- fread(args[2], data.table=F)
 
 ## Relabel Hg37 columns for merge with LDScore
 
-~ TODO - check that these are correct – you want ONLY the BP column to have the same name across the two data tables
+### ~TODO - check that these are correct – you want ONLY the BP column to have the same name across the two data tables~
 
 names(Hg37)[names(Hg37) == "SNP"] <- "HG37_SNP"
 names(Hg37)[names(Hg37) == "A1"] <- "HG37_A1"
@@ -80,6 +80,4 @@ LDScore <- unique(LDScore)
 ### Write output
 ### !!! NOTE THAT THIS IS DESTRUCTIVE AND OVERWRITES THE ORIGINAL FILE !!!
 
-~~ TODO: Check that the column names are needed in both file types - if not, need to have an extra argument for file type and different code as needed.
-
-write.table(LDScore, file=args[1], col.names=T, row.names=F, quote=F)
+write_parquet(LDScore, sink=args[1])
