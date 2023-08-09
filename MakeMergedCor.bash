@@ -175,6 +175,10 @@ then
     for bcorprefix in ${bcorarray[@]:2}
     do
 	
+	## Get output snps
+
+	$rpath/Rscript $scriptspath/GetSNPs.R $output.bcor $b37 $output.snps
+
 	## Combine snps
 	
 	cat $bcorprefix.snps $output.snps | sort -k2,2g > $output.temp.snps
