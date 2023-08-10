@@ -228,5 +228,10 @@ fi
 
 if [ $na2zero == "TRUE" ] || [ $na2zero == "T" ]
 then
-    $rpath/Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor $b37
+    
+    $rpath/Rscript $scriptspath/GetSNPs.R $output.bcor $b37 $output.snps
+
+    sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $output.snps | uniq) $output.lower.diag.names
+    
+    $rpath/Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor $b37 $output.lower.diag.names
 fi

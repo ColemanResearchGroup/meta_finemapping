@@ -1,6 +1,7 @@
 ### Run as Rscript Convert_NAs_To_Zeroes.R \
 ### [.bcor] \
-### [hg37 positions file]
+### [hg37 positions file] \
+### [.lower.diag file]
 
 ### Get command line args
 
@@ -195,12 +196,44 @@ BCor_Identifiers_New <- left_join(BCor_Identifiers, HG37_Positions)
 print("Missing rsIDs in BCor_Identifiers")
 print(sum(is.na(BCor_Identifiers_New$SNP)))
 
-BCor_Identifiers_New$rsid <- ifelse(!is.na(BCor_Identifiers_New$SNP), BCor_Identifiers_New$SNP, BCor_Identifiers_New$rsid)
+### Trim non-rsID variants
 
-BCor_Identifiers <- BCor_Identifiers_New[,c("LBlock", "Zline", "Lrsid", "rsid", "position", "Lchr", "chromosome", "La1", "allele1", "La2", "allele2")]
+## From BCor_Identifiers
+
+SNPs_To_Remove <- BCor_Identifiers_New[is.na(BCor_Identifiers_New$SNP), "rsid"]
+
+print("BCor_Identifiers dimensions before removal")
+print(dim(BCor_Identifiers_New))
+
+BCor_Identifiers_New_No_Mismatch <- BCor_Identifiers_New[!is.na(BCor_Identifiers_New$SNP),]
+
+print("BCor_Identifiers dimensions after removal")
+print(dim(BCor_Identifiers_New_No_Mismatch))
+
+BCor_Identifiers <- BCor_Identifiers_New_No_Mismatch[,c("LBlock", "Zline", "Lrsid", "rsid", "position", "Lchr", "chromosome", "La1", "allele1", "La2", "allele2")]
 
 print("BCor_Identifiers 1 with rsID")
 print(head(BCor_Identifiers))
+
+## From correlations
+
+Cor_DF <- fread(args[3], data.table=F, head=F)
+
+Cor_DF$Cors <- Cors_Float
+
+print("Cors before drop")
+print(length(Cors_Float))
+
+for(dropsnp in SNPs_To_Remove){
+
+    Cor_DF <- Cor_DF[Cor_DF$V1 != dropsnp, ]
+
+}
+
+Cors_Float <- Cor_DF$Cors
+
+print("Cors after drop")
+print(length(Cors_Float))
 
 ### Convert back to bcor format
 
