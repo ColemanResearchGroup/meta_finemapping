@@ -210,6 +210,8 @@ BCor_Identifiers_New_No_Mismatch <- BCor_Identifiers_New[!is.na(BCor_Identifiers
 print("BCor_Identifiers dimensions after removal")
 print(dim(BCor_Identifiers_New_No_Mismatch))
 
+BCor_Identifiers_New_No_Mismatch$rsid <- BCor_Identifiers_New_No_Mismatch$SNP
+
 BCor_Identifiers <- BCor_Identifiers_New_No_Mismatch[,c("LBlock", "Zline", "Lrsid", "rsid", "position", "Lchr", "chromosome", "La1", "allele1", "La2", "allele2")]
 
 print("BCor_Identifiers 1 with rsID")

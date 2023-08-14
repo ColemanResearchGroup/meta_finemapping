@@ -124,21 +124,29 @@ done
 
 echo -e "\n$lenbcorarray bcors will be processed"
 
-### Get SNP names
+### Get SNP names and lower diag names
 
 for bcorprefix in ${bcorarray[@]}
 do
     $rpath/Rscript $scriptspath/GetSNPs.R $bcorprefix.bcor $b37 $bcorprefix.snps
+    sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $bcorprefix.snps | uniq) $bcorprefix.lower.diag.names
 done
 
-## Generate lower diags
-## MODIFICATION 2023-04-20: Change from matching rsIDs to matching CHR_POS
+### Purge non-sumstat SNPs
 
 for bcorprefix in ${bcorarray[@]}
 do
+    $rpath/Rscript $scriptspath/Purge_SNPs_Not_In_Variant_List.R $bcorprefix.bcor $b37 $bcorprefix.lower.diag.names
+done
+
+### Remake SNPs and lower diag names
+
+for bcorprefix in ${bcorarray[@]}
+do
+    $rpath/Rscript $scriptspath/GetSNPs.R $bcorprefix.bcor $b37 $bcorprefix.snps
     sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $bcorprefix.snps | uniq) $bcorprefix.lower.diag.names
 done
-    
+
 ### Make merged cor file - first two bcors
 
 # Run as Rscript Make_Merged_Cor_File [1st .bcor] [Lower diagonal names of 1st .bcor, as above] [2nd bcor] [lower diagonal names of 2nd .bcor] [outname]
