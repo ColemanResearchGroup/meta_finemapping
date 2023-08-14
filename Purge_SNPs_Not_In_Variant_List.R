@@ -191,6 +191,10 @@ HG37_Positions$rsid <- paste(HG37_Positions$CHR, HG37_Positions$BP, sep="_")
 
 # Join BCor_Identifiers with the HG37_Positions, just keeping the same variants as in BCor_Identifiers
 
+# Set BCor_Identifiers to be CHR_BP
+
+BCor_Identifiers$rsid <- paste(BCor_Identifiers$chromosome, BCor_Identifiers$position, sep="_")
+
 BCor_Identifiers_New <- left_join(BCor_Identifiers, HG37_Positions)
 
 print("Missing rsIDs in BCor_Identifiers")
