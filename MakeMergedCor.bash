@@ -136,14 +136,14 @@ done
 
 for bcorprefix in ${bcorarray[@]}
 do
-    $rpath/Rscript $scriptspath/Purge_SNPs_Not_In_Variant_List.R $bcorprefix.bcor $b37 $bcorprefix.lower.diag.names
+    $rpath/Rscript $scriptspath/Purge_SNPs_Not_In_Variant_List.R $bcorprefix.bcor $b37 $bcorprefix.lower.diag.names $bcorprefix.temp.bcor
 done
 
 ### Remake SNPs and lower diag names
 
 for bcorprefix in ${bcorarray[@]}
 do
-    $rpath/Rscript $scriptspath/GetSNPs.R $bcorprefix.bcor $b37 $bcorprefix.snps
+    $rpath/Rscript $scriptspath/GetSNPs.R $bcorprefix.temp.bcor $b37 $bcorprefix.snps
     sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $bcorprefix.snps | uniq) $bcorprefix.lower.diag.names
 done
 
@@ -167,9 +167,9 @@ $rpath/Rscript $scriptspath/Make_Duplicates_Unique.R \
 sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $output.snps | uniq) $output.lower.diag.names
     
 $rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
-	       $bcor1.bcor \
+	       $bcor1.temp.bcor \
 	       $bcor1.lower.diag.names \
-	       $bcor2.bcor \
+	       $bcor2.temp.bcor \
 	       $bcor2.lower.diag.names \
 	       $weight1 \
 	       $weight2 \
@@ -222,7 +222,7 @@ then
 	$rpath/Rscript $scriptspath/Make_Merged_Cor_File.R \
 		   $output.bcor \
 		   $output.lower.diag.names \
-		   $bcorprefix.bcor \
+		   $bcorprefix.temp.bcor \
 		   $bcorprefix.lower.diag.names \
 		   $outputweight \
 		   $bcorweight \
@@ -243,3 +243,12 @@ then
     
     $rpath/Rscript $scriptspath/Convert_NAs_To_Zeroes.R $output.bcor $b37 $output.lower.diag.names
 fi
+
+## Clean up
+
+# for bcorprefix in ${bcorarray[@]}
+# do
+#     rm -f $bcorprefix.temp.bcor $bcorprefix.lower.diag.names $bcorprefix.snps
+# done
+
+# rm -f $output.temp.lower.diag.names $output.lower.diag.names $output.snps $output.temp.snps

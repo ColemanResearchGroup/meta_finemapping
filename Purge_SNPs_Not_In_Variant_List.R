@@ -1,7 +1,8 @@
 ### Run as Rscript Purge_SNPs_Not_In_Variant_List.R \
 ### [.bcor] \
 ### [hg37 positions file] \
-### [.lower.diag file]
+### [.lower.diag file] \
+### [output.bcor]
 
 ### Get command line args
 
@@ -180,45 +181,116 @@ if(Clevel == 0){
 print("Cors Float 1")
 print(head(Cors_Float))
 
-### Add rsIDs to BCor_Identifiers
-### HG37_Positions is a file containing all the SNPs in the BCor with the columns "CHR SNP BP" (can contain other columns)
+### Remove non-reference SNPs
+### Hg37_Positions is a file containing all the SNPs in the BCor with the columns "CHR SNP BP" (can contain other columns)
 
-HG37_Positions <- fread(args[2], data.table=F, select=c("CHR","SNP","BP"))
+Hg37_Positions <- fread(args[2], data.table=F)
 
-# Add column of CHR_POS ids
+## Rename CHR and BP to match BCor_Identifiers
 
-HG37_Positions$rsid <- paste(HG37_Positions$CHR, HG37_Positions$BP, sep="_")
+names(Hg37_Positions)[names(Hg37_Positions) == "CHR"] <- "chromosome"
+names(Hg37_Positions)[names(Hg37_Positions) == "BP"] <- "position"
 
-# Join BCor_Identifiers with the HG37_Positions, just keeping the same variants as in BCor_Identifiers
+## Join BCor_Identifiers with the HG37_Positions, just keeping the same variants as in BCor_Identifiers
+
+## Chromosome is character
+
+Hg37_Positions$chromosome <- as.character(Hg37_Positions$chromosome)
+
+### Merge BCor_Identifiers with Hg37 by chromosome and position
+
+BCor_Identifiers_Hg37 <- left_join(BCor_Identifiers, Hg37_Positions)
+
+### Check all entries in BCor_Identifiers_Hg37 have a SNP name
+
+if(sum(is.na(BCor_Identifiers_Hg37$SNP)) > 0){
+
+    print("Entries in BCor not present in variant list!")
+
+}
+
+# Check all alleles are consistent
+
+BCor_Identifiers_Hg37$Check <- with(BCor_Identifiers_Hg37, ifelse(is.na(allele1), "MissingFirst",
+                                                           ifelse(is.na(A1), "MissingSecond",
+                                                           ifelse(allele1 == A1 & allele2 == A2, "Match",
+                                                           ifelse(allele1 == A2 & allele2 == A1, "A1A2Switch",
+                                                           ifelse(((allele1 == "A" & A1 == "T") |
+                                                                   (allele1 == "C" & A1 == "G") |
+                                                                   (allele1 == "G" & A1 == "C") |
+                                                                   (allele1 == "T" & A1 == "A")) &
+                                                                  ((allele2 == "A" & A2 == "T") |
+                                                                   (allele2 == "C" & A2 == "G") |
+                                                                   (allele2 == "G" & A2 == "C") |
+                                                                   (allele2 == "T" & A2 == "A")), "Flip",
+                                                           ifelse(((allele1 == "A" & A2 == "T") |
+                                                                   (allele1 == "C" & A2 == "G") |
+                                                                   (allele1 == "G" & A2 == "C") |
+                                                                   (allele1 == "T" & A2 == "A")) &
+                                                                  ((allele2 == "A" & A1 == "T") |
+                                                                   (allele2 == "C" & A1 == "G") |
+                                                                   (allele2 == "G" & A1 == "C") |
+                                                                   (allele2 == "T" & A1 == "A")), "FlipSwitch", "Other")))))))
+
+## If alleles are inconsistent, set SNP to NA and set chromosome to 0
+
+BCor_Identifiers_Hg37$SNP <- ifelse(is.na(BCor_Identifiers_Hg37$Check) | BCor_Identifiers_Hg37$Check == "Other" | BCor_Identifiers_Hg37$Check == "MissingSecond", NA, BCor_Identifiers_Hg37$SNP)
+
+BCor_Identifiers_Hg37$chromosome <- ifelse(is.na(BCor_Identifiers_Hg37$Check) | BCor_Identifiers_Hg37$Check == "Other" | BCor_Identifiers_Hg37$Check == "MissingSecond",
+                                           ifelse(as.numeric(BCor_Identifiers_Hg37$chromosome) < 10,
+                                                  "0",
+                                                  "00"),
+                                           BCor_Identifiers_Hg37$chromosome)
+
+## Some positions have multiple duplicates - need to replace the "0" with another non-chromosome value
+
+for(baseposition in BCor_Identifiers_Hg37$position[duplicated(BCor_Identifiers_Hg37$position)]){
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) < 10 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 10){
+        stop("Too many duplicates in one position")
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) > 9 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 91){
+        stop("Too many duplicates in one position")
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) < 10){
+        Chromosome_Replacement <- seq(from=1, to=9, length.out = dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "0", ])[1])
+        for(i in 1:length(Chromosome_Replacement)){
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == as.numeric(BCor_Identifiers_Hg37[1, "chromosome"]), 0, Chromosome_Replacement[i])
+        }
+        BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "0", "chromosome"] <- as.character(Chromosome_Replacement)
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) > 10){
+        Chromosome_Replacement <- as.character(seq(from=10, to=99, length.out = dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "00", ])[1]))
+        for(i in 1:length(Chromosome_Replacement)){
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == BCor_Identifiers_Hg37[1, "chromosome"], "00", Chromosome_Replacement[i])
+        }
+        BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "00", "chromosome"] <- Chromosome_Replacement
+    }
+}
 
 # Set BCor_Identifiers to be CHR_BP
 
-BCor_Identifiers$rsid <- paste(BCor_Identifiers$chromosome, BCor_Identifiers$position, sep="_")
+BCor_Identifiers_Hg37$rsid <- paste(BCor_Identifiers_Hg37$chromosome, BCor_Identifiers_Hg37$position, sep="_")
 
-BCor_Identifiers_New <- left_join(BCor_Identifiers, HG37_Positions)
+print("Non-reference variants in BCor_Identifiers")
+print(sum(is.na(BCor_Identifiers_Hg37$SNP)))
 
-print("Missing rsIDs in BCor_Identifiers")
-print(sum(is.na(BCor_Identifiers_New$SNP)))
-
-### Trim non-rsID variants
+### Trim non-reference variants
 
 ## From BCor_Identifiers
 
-SNPs_To_Remove <- BCor_Identifiers_New[is.na(BCor_Identifiers_New$SNP), "rsid"]
+SNPs_To_Remove <- BCor_Identifiers_Hg37[is.na(BCor_Identifiers_Hg37$SNP), "rsid"]
 
 print("BCor_Identifiers dimensions before removal")
-print(dim(BCor_Identifiers_New))
+print(dim(BCor_Identifiers_Hg37))
 
-BCor_Identifiers_New_No_Mismatch <- BCor_Identifiers_New[!is.na(BCor_Identifiers_New$SNP),]
+BCor_Identifiers_Hg37_No_Mismatch <- BCor_Identifiers_Hg37[!is.na(BCor_Identifiers_Hg37$SNP),]
 
 print("BCor_Identifiers dimensions after removal")
-print(dim(BCor_Identifiers_New_No_Mismatch))
+print(dim(BCor_Identifiers_Hg37_No_Mismatch))
 
-BCor_Identifiers_New_No_Mismatch$rsid <- BCor_Identifiers_New_No_Mismatch$SNP
+BCor_Identifiers <- BCor_Identifiers_Hg37_No_Mismatch[,c("LBlock", "Zline", "Lrsid", "rsid", "position", "Lchr", "chromosome", "La1", "allele1", "La2", "allele2")]
 
-BCor_Identifiers <- BCor_Identifiers_New_No_Mismatch[,c("LBlock", "Zline", "Lrsid", "rsid", "position", "Lchr", "chromosome", "La1", "allele1", "La2", "allele2")]
-
-print("BCor_Identifiers 1 with rsID")
+print("BCor_Identifiers 1")
 print(head(BCor_Identifiers))
 
 ## From correlations
@@ -230,11 +302,7 @@ Cor_DF$Cors <- Cors_Float
 print("Cors before drop")
 print(length(Cors_Float))
 
-for(dropsnp in SNPs_To_Remove){
-
-    Cor_DF <- Cor_DF[Cor_DF$V1 != dropsnp, ]
-
-}
+Cor_DF <- Cor_DF[-c(which(Cor_DF$V1 %in% SNPs_To_Remove), which(Cor_DF$V2 %in% SNPs_To_Remove)), ]
 
 Cors_Float <- Cor_DF$Cors
 
@@ -291,7 +359,7 @@ print("SBCOR_file")
 print(SBCOR_file)
 
 ## Initiate output
-to.write <- file(args[1], "wb")
+to.write <- file(args[4], "wb")
 
 # Write magic number 
 writeBin(charToRaw(MagicNum), to.write, size = 1, endian="little", useBytes=TRUE)
