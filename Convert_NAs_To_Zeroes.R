@@ -226,11 +226,7 @@ Cor_DF$Cors <- Cors_Float
 print("Cors before drop")
 print(length(Cors_Float))
 
-for(dropsnp in SNPs_To_Remove){
-
-    Cor_DF <- Cor_DF[Cor_DF$V1 != dropsnp, ]
-
-}
+Cor_DF <- Cor_DF[-c(which(Cor_DF$V1 %in% SNPs_To_Remove), which(Cor_DF$V2 %in% SNPs_To_Remove)), ]
 
 Cors_Float <- Cor_DF$Cors
 

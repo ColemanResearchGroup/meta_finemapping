@@ -106,11 +106,9 @@ names(Hg37)[names(Hg37) == "BP"] <- "position"
 
 Hg37$chromosome <- as.character(Hg37$chromosome)
 
-
 ### Merge BCor_Identifiers with Hg37 by chromosome and position
 
 BCor_Identifiers_Hg37 <- left_join(BCor_Identifiers, Hg37)
-
 
 ### Check all entries in BCor_Identifiers_Hg37 have a SNP name
 
@@ -119,7 +117,6 @@ if(sum(is.na(BCor_Identifiers_Hg37$SNP)) > 0){
     print("Entries in BCor not present in variant list!")
 
 }
-
 
 ### Check all alleles are consistent
 

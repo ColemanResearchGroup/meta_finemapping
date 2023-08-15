@@ -100,6 +100,16 @@ for(i in 1:NSNPs){
 
 BCor_Identifiers$chromosome <- as.character(as.numeric(BCor_Identifiers$chromosome))
 
+### Relabel indels to PGC format
+
+for(i in 1:NSNPs){
+    if(with(BCor_Identifiers, (La1[i] > 1 | La2[i] > 1) & (allele1[i] != "D" & allele2[i] != "D"))){
+        BCor_Identifiers$allele1[i] <- with(BCor_Identifiers, ifelse(La1[i] > 1, paste("I",La1[i],sep=""), "D"))
+        BCor_Identifiers$allele2[i] <- with(BCor_Identifiers, ifelse(La2[i] > 1, paste("I",La2[i],sep=""), "D"))
+        BCor_Identifiers$rsid[i] <- with(BCor_Identifiers, ifelse(La1[i] > 1, paste("chr",chromosome[i],"_",position[i],"_I",sep=""), paste("chr",chromosome[i],"_",position[i],"_D",sep="")))
+    }
+}
+
 ### MODIFICATION 2023-07-18 – Match to b37 reference
 
 ### Read in build 37 file
@@ -128,7 +138,6 @@ if(sum(is.na(BCor_Identifiers_Hg37$SNP)) > 0){
     print("Entries in BCor not present in variant list!")
 
 }
-
 
 ### Check all alleles are consistent
 
@@ -300,16 +309,6 @@ Cors_Float_DF$cor <- Cors_Float
 print("Cors_Float_DF 1")
 print(head(Cors_Float_DF))
 
-### Relabel indels to PGC format
-
-for(i in 1:NSNPs){
-    if(with(BCor_Identifiers, (La1[i] > 1 | La2[i] > 1) & (allele1[i] != "D" & allele2[i] != "D"))){
-        BCor_Identifiers$allele1[i] <- with(BCor_Identifiers, ifelse(La1[i] > 1, paste("I",La1[i],sep=""), "D"))
-        BCor_Identifiers$allele2[i] <- with(BCor_Identifiers, ifelse(La2[i] > 1, paste("I",La2[i],sep=""), "D"))
-        BCor_Identifiers$rsid[i] <- with(BCor_Identifiers, ifelse(La1[i] > 1, paste("chr",chromosome[i],"_",position[i],"_I",sep=""), paste("chr",chromosome[i],"_",position[i],"_D",sep="")))
-    }
-}
-
 ### Read in 2nd .bcor
 
 to.read.2 <- file(args[3], "rb")
@@ -379,6 +378,16 @@ for(i in 1:Second_NSNPs){
 }
 
 Second_BCor_Identifiers$chromosome <- as.character(as.numeric(Second_BCor_Identifiers$chromosome))
+
+### Relabel indels to PGC format
+
+for(i in 1:Second_NSNPs){
+    if(with(Second_BCor_Identifiers, (Second_La1[i] > 1 | Second_La2[i] > 1) & (Second_allele1[i] != "D" & Second_allele2[i] != "D"))){
+        Second_BCor_Identifiers$Second_allele1[i] <- with(Second_BCor_Identifiers, ifelse(Second_La1[i] > 1, paste("I",Second_La1[i],sep=""), "D"))
+        Second_BCor_Identifiers$Second_allele2[i] <- with(Second_BCor_Identifiers, ifelse(Second_La2[i] > 1, paste("I",Second_La2[i],sep=""), "D"))
+	Second_BCor_Identifiers$rsid[i] <- with(Second_BCor_Identifiers, ifelse(Second_La1[i] > 1, paste("chr",chromosome[i],"_",position[i],"_I",sep=""), paste("chr",chromosome[i],"_",position[i],"_D",sep="")))
+    }
+}
 
 ### MODIFICATION 2023-07-18 – Match to b37 reference
 
@@ -547,16 +556,6 @@ if(Clevel == 0){
 
 print("Cors_Float 2")
 print(head(Second_Cors_Float))
-
-### Relabel indels to PGC format
-
-for(i in 1:Second_NSNPs){
-    if(with(Second_BCor_Identifiers, (Second_La1[i] > 1 | Second_La2[i] > 1) & (Second_allele1[i] != "D" & Second_allele2[i] != "D"))){
-        Second_BCor_Identifiers$Second_allele1[i] <- with(Second_BCor_Identifiers, ifelse(Second_La1[i] > 1, paste("I",Second_La1[i],sep=""), "D"))
-        Second_BCor_Identifiers$Second_allele2[i] <- with(Second_BCor_Identifiers, ifelse(Second_La2[i] > 1, paste("I",Second_La2[i],sep=""), "D"))
-	Second_BCor_Identifiers$rsid[i] <- with(Second_BCor_Identifiers, ifelse(Second_La1[i] > 1, paste("chr",chromosome[i],"_",position[i],"_I",sep=""), paste("chr",chromosome[i],"_",position[i],"_D",sep="")))
-    }
-}
 
 ### Merge BCor_Identifiers - assumes data is on the same build, which is a necessary assumption for the whole approach.
 ### Join results in all variants in both sets, with alleles NA if not present in a set

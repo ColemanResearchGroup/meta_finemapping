@@ -155,12 +155,6 @@ done
 
 cat $bcor1.snps $bcor2.snps | sort -k2,2g > $output.snps
 
-## Distinguish duplicate SNPs
-
-$rpath/Rscript $scriptspath/Make_Duplicates_Unique.R \
-	       $output.snps \
-	       $b37
-
 ## Generate lower diags
 ## MODIFICATION 2023-04-20: Change from matching rsIDs to matching CHR_POS
 
@@ -191,12 +185,6 @@ then
 	
 	cat $bcorprefix.snps $output.snps | sort -k2,2g > $output.temp.snps
 
-	## Distinguish duplicate SNPs
-
-	$rpath/Rscript $scriptspath/Make_Duplicates_Unique.R \
-		       $output.temp.snps \
-		       $b37
-	
 	## Generate lower diags
 
 	sh $scriptspath/Pairwise_Lower_Diag.sh <(awk '{print $3"_"$2}' $output.snps | uniq) $output.lower.diag.names
