@@ -234,9 +234,9 @@ fi
 
 ## Clean up
 
-# for bcorprefix in ${bcorarray[@]}
-# do
-#     rm -f $bcorprefix.temp.bcor $bcorprefix.lower.diag.names $bcorprefix.snps
-# done
+for bcorprefix in ${bcorarray[@]}
+do
+    rm -f $bcorprefix.temp.bcor $bcorprefix.lower.diag.names $bcorprefix.snps
+done
 
-# rm -f $output.temp.lower.diag.names $output.lower.diag.names $output.snps $output.temp.snps
+rm -f $output.temp.lower.diag.names $output.lower.diag.names $output.snps $output.temp.snps
