@@ -244,7 +244,7 @@ BCor_Identifiers_Hg37$chromosome <- ifelse(is.na(BCor_Identifiers_Hg37$Check) | 
 
 ## Some inconsistent alleles have positions that are missing because they are in Hg38 files but not Hg37 ones. These can be duplicates. Replace NAs with 999999999 - duplication is dealt with next
 
-BCor_Identifiers_Hg37$position <- ifelse(is.na(BCor_Identifiers_Hg37$position), 999999999, BCor_Identifiers_Hg37$position)
+BCor_Identifiers_Hg37$position <- as.integer(ifelse(is.na(BCor_Identifiers_Hg37$position), 999999999, BCor_Identifiers_Hg37$position))
 
 ## Some positions have multiple duplicates - need to replace the "0" with another non-chromosome value
 

@@ -1,0 +1,211 @@
+### Run as Rscript Cors_To_Unpacked_BCor.R [Full path to cors, as cors.*.gz] [Full path to metadata, as mdat.*.gz] [Full path to b37 variant file] [Full path to output prefix]
+
+### Install packages - unhash below if needed
+
+# install.packages("data.table")
+
+
+### Load libraries
+
+library(data.table)
+
+
+### Get command line arguments 
+
+args <- commandArgs(trailingOnly=TRUE)
+print(args)
+
+### Load data
+
+CorMat <- fread(args[1], data.table=F)
+MetaData <- fread(args[2], data.table=F)
+Hg37 <- fread(args[3], data.table=F)
+
+### Check MetaData is the same length as Cors
+
+ifelse(dim(CorMat)[1] == dim(MetaData)[1],
+    print("Length consistent"),
+    stop("MetaData not same length as Cors!")
+)
+
+## Relabel columns for merge with BCor_Identifiers
+
+names(Hg37)[names(Hg37) == "CHR"] <- "chromosome"
+names(Hg37)[names(Hg37) == "BP"] <- "position"
+
+## Chromosome is character
+
+Hg37$chromosome <- as.character(Hg37$chromosome)
+
+
+### Merge BCor_Identifiers with Hg37 by chromosome and position
+
+BCor_Identifiers_Hg37 <- left_join(BCor_Identifiers, Hg37)
+
+
+### Check all entries in BCor_Identifiers_Hg37 have a SNP name
+
+if(sum(is.na(BCor_Identifiers_Hg37$SNP)) > 0){
+
+    print("Entries in BCor not present in variant list!")
+
+}
+
+### Check all alleles are consistent
+
+BCor_Identifiers_Hg37$Check <- with(BCor_Identifiers_Hg37, ifelse(is.na(allele1), "MissingFirst",
+                                                           ifelse(is.na(A1), "MissingSecond",
+                                                           ifelse(allele1 == A1 & allele2 == A2, "Match",
+                                                           ifelse(allele1 == A2 & allele2 == A1, "A1A2Switch",
+                                                           ifelse(((allele1 == "A" & A1 == "T") |
+                                                                   (allele1 == "C" & A1 == "G") |
+                                                                   (allele1 == "G" & A1 == "C") |
+                                                                   (allele1 == "T" & A1 == "A")) &
+                                                                  ((allele2 == "A" & A2 == "T") |
+                                                                   (allele2 == "C" & A2 == "G") |
+                                                                   (allele2 == "G" & A2 == "C") |
+                                                                   (allele2 == "T" & A2 == "A")), "Flip",
+                                                           ifelse(((allele1 == "A" & A2 == "T") |
+                                                                   (allele1 == "C" & A2 == "G") |
+                                                                   (allele1 == "G" & A2 == "C") |
+                                                                   (allele1 == "T" & A2 == "A")) &
+                                                                  ((allele2 == "A" & A1 == "T") |
+                                                                   (allele2 == "C" & A1 == "G") |
+                                                                   (allele2 == "G" & A1 == "C") |
+                                                                   (allele2 == "T" & A1 == "A")), "FlipSwitch", "Other")))))))
+
+## If alleles are inconsistent, set chromosome to 0 (if 1-9) or 00 (if 10-22)
+
+BCor_Identifiers_Hg37$chromosome <- ifelse(is.na(BCor_Identifiers_Hg37$Check) | BCor_Identifiers_Hg37$Check == "Other" | BCor_Identifiers_Hg37$Check == "MissingSecond",
+				           ifelse(as.numeric(BCor_Identifiers_Hg37$chromosome) < 10,
+					          "0",
+						  "00"),
+				           BCor_Identifiers_Hg37$chromosome)
+
+## Some positions have multiple duplicates - need to replace the "0" with another non-chromosome value
+
+for(baseposition in BCor_Identifiers_Hg37$position[duplicated(BCor_Identifiers_Hg37$position)]){
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) < 10 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 10){
+	print("Too many duplicates in one position")
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) > 9 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 91){
+        print("Too many duplicates in one position")
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) < 10){
+        Chromosome_Replacement <- seq(from=1, to=9, length.out = dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "0", ])[1])
+	for(i in 1:length(Chromosome_Replacement)){
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == as.numeric(BCor_Identifiers_Hg37[1, "chromosome"]), 0, Chromosome_Replacement[i])
+	}
+        BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "0", "chromosome"] <- as.character(Chromosome_Replacement)
+    }
+    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) > 10){
+        Chromosome_Replacement <- as.character(seq(from=10, to=99, length.out = dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "00", ])[1]))
+	for(i in 1:length(Chromosome_Replacement)){
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == BCor_Identifiers_Hg37[1, "chromosome"], "00", Chromosome_Replacement[i])
+        }
+        BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "00", "chromosome"] <- Chromosome_Replacement
+    }
+}
+
+BCor_Identifiers <- BCor_Identifiers_Hg37[,names(BCor_Identifiers)]
+
+### MODIFICATION 2023-04-20 – Move rsID to CHR_POS
+
+BCor_Identifiers$rsid <- paste(BCor_Identifiers$chromosome, BCor_Identifiers$position, sep="_")
+
+print("BCor_Identifiers 1")
+print(head(BCor_Identifiers))
+
+### Write output
+
+## Cors output has this format: Cor_INTEGER_FORMAT
+## No header
+## No diagonals
+## Cors ordered by column (i.e. all column 1 entries before all column 2 entries)
+
+# CorMat is a full matrix of correlations - retain only the lower diagonal, in column order [lower.tri()]
+# Convert to integer format [as.integer()], assuming a compression level of 2 bytes (Clevel=0 in bcor parlance)
+# Conversion is as decribed in http://www.christianbenner.com/bcor_v1.1.html
+
+Cor_Output <- as.integer(
+    (c(CorMat[lower.tri(CorMat)]) + 1) / (2 ^ (2 - 16))
+)
+
+# Set NAs to integer missing value for Clevel=0 from http://www.christianbenner.com/bcor_v1.1.html
+
+Cor_Output[is.na(Cor_Output)] <- as.integer(53248)
+
+# Write out
+
+write.table(Cor_Output, paste0(args[3], ".bcor.correlations.txt"), col.names=F, row.names=F, quote=F)
+
+
+## Meta data needs to be output as in format SNP_ID BP CHR A1 A2 SNP_ID_LENGTH LINE_0_BASED BP_LENGTH CHR_LENGTH A1_LENGTH A2_LENGTH
+## No header
+
+MetaData_For_Output <- data.frame(rsid = MetaData$rsid,
+    bp = MetaData$position,
+    chr = MetaData$chromosome,
+    a1 = MetaData$allele1,
+    a2 = MetaData$allele2,
+    rsid_length = nchar(MetaData$rsid),
+    line = as.numeric(rownames(MetaData)) - 1,
+    bp_length = nchar(MetaData$position),
+    chr_length = nchar(MetaData$chromosome),
+    a1_length = nchar(MetaData$allele1),
+    a2_length = nchar(MetaData$allele2))
+
+# Write out
+
+write.table(MetaData_For_Output, paste0(args[3], ".bcor.identifiers.txt"), col.names=F, row.names=F, quote=F)
+
+## Write out header information
+
+# Create header information for bcor
+
+# Magic number is always "bcor1.1"
+
+# SBCOR_file is the size of the bcor file in bytes
+# This is SNPStart [see below] + the number of cors [length(Cor_Output)] * bytes per cor [2, with Clevel set to be 0]
+
+# NSamples is 378614 from PGC3 MVP sample size
+
+# NSNPs is dim(CorMat)[1]
+
+# Clevel is set to be 0
+
+# SNPStart is the integer position of the first SNP entry in the BCor
+# This is as.integer(7 + 8 + 4 + 4 + 1 + 8 + sum(LBlock) + (4*NSNPs)), following the logic described at http://christianbenner.com/bcor_v1.1.html
+# Namely, MagicNumber = 7 bytes, SBCOR_file = 8 bytes, NSamples = 4 bytes, NSNPS = 4 bytes, Clevel = 1 byte, SNPStart = 8 bytes
+# LBlock is as defined below
+
+LBlock <- NA
+
+NSNPs <- dim(CorMat)[1]
+
+for(i in 1:NSNPs){
+    LBlock[i] <-as.integer(20 +
+                           nchar(MetaData$rsid[i]) +
+                           nchar(MetaData$chromosome[i]) +
+                           nchar(MetaData$allele1[i]) +
+                           nchar(MetaData$allele2[i]))
+}
+
+SNPStart <- as.integer(7 + 8 + 4 + 4 + 1 + 8 + sum(LBlock) + (4*NSNPs))
+
+SBCOR_file <- as.integer(SNPStart + (2*length(Cor_Output)))
+
+# Write out
+
+sink(paste0(args[3],".bcor.header.txt"))
+
+cat(paste0("Header information from ",args[1],", in format described at http://christianbenner.com/bcor_v1.1.html"),
+    paste0("MagicNum: bcor1.1"),
+    paste0("SBCOR_file: ", SBCOR_file),
+    paste0("NSamples: 378614"),
+    paste0("NSNPs: ", NSNPs),
+    paste0("Clevel: 0"),
+    paste0("SNPStart: ", SNPStart),
+    sep="\n")
+
+sink()

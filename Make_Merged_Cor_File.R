@@ -98,6 +98,8 @@ for(i in 1:NSNPs){
     BCor_Identifiers$allele2[i] <- rawToChar(readBin(to.read, size = 1, n = BCor_Identifiers$La2[i], what=raw(), endian="little"))
 }
 
+file_chromosome <- as.numeric(BCor_Identifiers$chromosome[1])
+
 BCor_Identifiers$chromosome <- as.character(as.numeric(BCor_Identifiers$chromosome))
 
 ### Relabel indels to PGC format
@@ -172,24 +174,24 @@ BCor_Identifiers_Hg37$chromosome <- ifelse(is.na(BCor_Identifiers_Hg37$Check) | 
 
 ## Some positions have multiple duplicates - need to replace the "0" with another non-chromosome value
 
-for(baseposition in BCor_Identifiers_Hg37$position[duplicated(BCor_Identifiers_Hg37$position)]){
-    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) < 10 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 10){
+for(baseposition in unique(BCor_Identifiers_Hg37$position[duplicated(BCor_Identifiers_Hg37$position)])){
+    if(file_chromosome < 10 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 10){
 	print("Too many duplicates in one position")
     }
-    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) > 9 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 91){
+    if(file_chromosome > 9 & dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition, ])[1] > 91){
         print("Too many duplicates in one position")
     }
-    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) < 10){
+    if(file_chromosome < 10){
         Chromosome_Replacement <- seq(from=1, to=9, length.out = dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "0", ])[1])
 	for(i in 1:length(Chromosome_Replacement)){
-            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == as.numeric(BCor_Identifiers_Hg37[1, "chromosome"]), 0, Chromosome_Replacement[i])
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == file_chromosome, 0, Chromosome_Replacement[i])
 	}
         BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "0", "chromosome"] <- as.character(Chromosome_Replacement)
     }
-    if(as.numeric(BCor_Identifiers_Hg37$chromosome[1]) > 10){
+    if(file_chromosome > 9){
         Chromosome_Replacement <- as.character(seq(from=10, to=99, length.out = dim(BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "00", ])[1]))
 	for(i in 1:length(Chromosome_Replacement)){
-            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == BCor_Identifiers_Hg37[1, "chromosome"], "00", Chromosome_Replacement[i])
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == file_chromosome, "00", Chromosome_Replacement[i])
         }
         BCor_Identifiers_Hg37[BCor_Identifiers_Hg37$position == baseposition & BCor_Identifiers_Hg37$chromosome == "00", "chromosome"] <- Chromosome_Replacement
     }
@@ -438,24 +440,24 @@ Second_BCor_Identifiers_Hg37$chromosome <- ifelse(is.na(Second_BCor_Identifiers_
 
 ## Some positions have multiple duplicates - need to replace the "0" with another non-chromosome value
 
-for(baseposition in Second_BCor_Identifiers_Hg37$position[duplicated(Second_BCor_Identifiers_Hg37$position)]){
-    if(as.numeric(Second_BCor_Identifiers_Hg37$chromosome[1]) < 10 & dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition, ])[1] > 10){
+for(baseposition in unique(Second_BCor_Identifiers_Hg37$position[duplicated(Second_BCor_Identifiers_Hg37$position)])){
+    if(file_chromosome < 10 & dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition, ])[1] > 10){
 	print("Too many duplicates in one position")
     }
-    if(as.numeric(Second_BCor_Identifiers_Hg37$chromosome[1]) > 9 & dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition, ])[1] > 91){
+    if(file_chromosome > 9 & dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition, ])[1] > 91){
         print("Too many duplicates in one position")
     }
-    if(as.numeric(Second_BCor_Identifiers_Hg37$chromosome[1]) < 10){
+    if(file_chromosome < 10){
         Chromosome_Replacement <- seq(from=1, to=9, length.out = dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition & Second_BCor_Identifiers_Hg37$chromosome == "0", ])[1])
 	for(i in 1:length(Chromosome_Replacement)){
-            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == as.numeric(Second_BCor_Identifiers_Hg37[1, "chromosome"]), 0, Chromosome_Replacement[i])
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == file_chromosome, 0, Chromosome_Replacement[i])
 	}
         Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition & Second_BCor_Identifiers_Hg37$chromosome == "0", "chromosome"] <- as.character(Chromosome_Replacement)
     }
-    if(as.numeric(Second_BCor_Identifiers_Hg37$chromosome[1]) > 10){
+    if(file_chromosome > 9){
         Chromosome_Replacement <- as.character(seq(from=10, to=99, length.out = dim(Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition & Second_BCor_Identifiers_Hg37$chromosome == "00", ])[1]))
 	for(i in 1:length(Chromosome_Replacement)){
-            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == Second_BCor_Identifiers_Hg37[1, "chromosome"], "00", Chromosome_Replacement[i])
+            Chromosome_Replacement[i] <- ifelse(Chromosome_Replacement[i] == file_chromosome, "00", Chromosome_Replacement[i])
         }
         Second_BCor_Identifiers_Hg37[Second_BCor_Identifiers_Hg37$position == baseposition & Second_BCor_Identifiers_Hg37$chromosome == "00", "chromosome"] <- Chromosome_Replacement
     }
